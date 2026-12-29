@@ -203,3 +203,9 @@ def test_parsing_case_insensitive():
 def test_hash():
     assert hash(diem(3, 31)) == hash(diem(3, 31))
     assert len({diem(3, 31), diem(3, 31), diem(4, 1)}) == 2
+
+
+@pytest.mark.parametrize("kwargs", [{"month": 0}, {"day": 0}, {"fold": ""}])
+def test_replace_rejects_falsy_values(kwargs):
+    with pytest.raises(ValueError):
+        diem(3, 31).replace(**kwargs)

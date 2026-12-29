@@ -365,4 +365,8 @@ class diem:
         fold : 'back', 'forward'
             how to treat 29 Feb
         """
-        return diem(month or self.month, day or self.day, fold=fold or self.fold)
+        return diem(
+            self.month if month is None else month,
+            self.day if day is None else day,
+            fold=self.fold if fold is None else fold,
+        )

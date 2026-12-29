@@ -466,3 +466,31 @@ def test_last_accepts_integer_weekday():
     assert dtwo.last(dtwo.MON, asof=datetime.date(2021, 12, 5)) == datetime.date(
         2021, 11, 29
     )
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "2020-03-04",
+        "2020-3-4",
+        "2020/03/04",
+        "2020.03.04",
+        "2020 03 04",
+        "20200304",
+        "2020-03-04T10:00:00+01:00",
+        "due 2020-03-04",
+    ],
+)
+@pytest.mark.parametrize("dayfirst", [True, False])
+def test_parse_reads_year_first_dates_as_iso(value, dayfirst):
+    assert dtwo.parse(value, dayfirst=dayfirst) == dtwo.date(2020, 3, 4)
+
+
+@pytest.mark.parametrize("value", ["04/03/2020", "04-03-2020", "04.03.2020"])
+def test_parse_keeps_day_first_for_other_dates(value):
+    assert dtwo.parse(value) == dtwo.date(2020, 3, 4)
+
+
+def test_parse_rejects_impossible_iso_month():
+    with pytest.raises(ValueError):
+        dtwo.parse("2020-13-01")
