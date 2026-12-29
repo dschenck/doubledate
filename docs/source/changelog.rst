@@ -2,6 +2,17 @@ Changelog
 ========================
 The source code is hosted and maintained on `github <https://github.com/dschenck/doubledate/>`_.
 
+Unreleased
+----------------------------------
+Breaking changes
+
+- :code:`parse` reads dates written year first as year, month, day:
+  :code:`parse("2020-03-04")` is now 4 March (previously 3 April), and an impossible
+  month such as :code:`"2020-13-01"` now raises an error instead of being read as
+  13 January
+- :code:`diem.replace` raises a :code:`ValueError` for :code:`month=0`, :code:`day=0`
+  or an empty :code:`fold`, which were previously ignored
+
 Version 0.1.0 (24 November 2026)
 ----------------------------------
 Breaking changes

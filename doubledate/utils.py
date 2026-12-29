@@ -1,6 +1,7 @@
 import calendar
 import datetime
 import dateutil.parser
+import re
 from typing import Any, Generic, TypeAlias, TypeVar, cast, overload
 from collections.abc import Callable, Iterable, Iterator, Mapping
 
@@ -13,6 +14,11 @@ V = TypeVar("V")
 
 #: a weekday, either as a string (e.g. ``"MON"``) or an integer (Monday is 0)
 Weekday: TypeAlias = str | int
+
+#: a date written year first: YYYY-MM-DD (or with "/", "." or spaces) or YYYYMMDD
+_YEAR_FIRST = re.compile(
+    r"(?<!\d)(?:\d{4}([-/. ])\d{1,2}\1\d{1,2}|(?:19|20)\d{2}(?:0[1-9]|1[0-2])\d{2})(?!\d)"
+)
 
 
 def today() -> datetime.date:
@@ -778,12 +784,17 @@ def parse(
 
     Dates (and datetimes) are returned unchanged.
 
+    Strings containing a date written year first (e.g. ``"2020-03-04"``,
+    ``"2020/03/04"`` or ``"20200304"``) are read as year, month, day, as in ISO 8601,
+    whatever the value of ``dayfirst``.
+
     Parameters
     ----------
     date : str, datetime.date
         the value to parse
     dayfirst, yearfirst, fuzzy : bool, optional
-        passed through to :code:`dateutil.parser.parse`
+        passed through to :code:`dateutil.parser.parse`. ``dayfirst`` (default True)
+        is ignored for dates written year first
 
     Returns
     -------
@@ -791,6 +802,8 @@ def parse(
     """
     if isinstance(date, datetime.date):
         return date
+    if _YEAR_FIRST.search(date):
+        dayfirst = False
     return dateutil.parser.parse(
         date, dayfirst=dayfirst, yearfirst=yearfirst, fuzzy=fuzzy
     ).date()
