@@ -27,9 +27,9 @@ class BD:
     ----------
     index : int
         day of the frequency
-    frequency : str
+    frequency : {"M", "D", "W", "Q", "H", "Y"}, optional
         one of 'D','W','M','Q','H' or 'Y'
-    base : 0 (default), 1
+    base : {0, 1}, optional
         whether to consider the index 1-based or 0-based
     """
 
@@ -55,7 +55,7 @@ class BD:
         Returns a new Calendar containing only the nth business day each frequency.
 
         Allowed values for the onerror parameter:
-            - 'skip' to skip periods where the nth business day is not defined
+            - 'skip' (default, or 'drop') to skip periods where the nth business day is not defined
             - 'first' to fall back to the first date in the period when the nth
               business day is not defined
             - 'last' to fall back to the last date in the period when the nth
@@ -67,13 +67,20 @@ class BD:
         ----------
         calendar : Calendar
             the calendar from which to compute the nth business day
-        onerror : str
+        onerror : {"raise", "skip", "drop", "first", "last"} or callable, optional
             handling policy for periods the nth business day is not defined
 
         Returns
         -------
         Calendar
             Calendar containing the nth business day each frequency
+
+        Raises
+        ------
+        IndexError
+            if ``onerror`` is "raise" and a period has no such business day
+        ValueError
+            if ``onerror`` is not recognised and a period has no such business day
         """
         if self.frequency == "D":
             return calendar
@@ -130,6 +137,23 @@ class Calendar:
         >>> dtwo.Calendar(holidays)
         <doubledate.calendar.Calendar object at 0x7fd0fa4cfa60>
 
+    Calendars can be sliced by position or by date (both dates included), and
+    combined: ``+`` adds a date or an iterable of dates.
+
+    .. code-block::
+
+        >>> calendar = dtwo.Calendar(
+        ...     [dtwo.date(2020, 1, day) for day in (2, 3, 6, 7)]
+        ... )
+        >>> calendar[0]
+        datetime.date(2020, 1, 2)
+        >>> calendar[dtwo.date(2020, 1, 3) : dtwo.date(2020, 1, 6)].dates
+        [datetime.date(2020, 1, 3), datetime.date(2020, 1, 6)]
+        >>> (calendar + dtwo.date(2020, 1, 8))[-1]
+        datetime.date(2020, 1, 8)
+        >>> dtwo.date(2020, 1, 4) in calendar
+        False
+
     Notes
     -----
     For performance, the dates are not type-checked: passing objects other than
@@ -184,6 +208,11 @@ class Calendar:
             - :code:`S`   for secondly
 
             or any :code:`dateutil.rrule` constant (e.g. :code:`dateutil.rrule.MONTHLY`)
+
+            .. warning::
+
+                Here :code:`"H"` (and so the constant :code:`dtwo.H`) means **hourly**.
+                Elsewhere in doubledate it means semester (half year).
         starting : datetime
             The starting date in the calendar.
             Alias for :code:`dtstart` in :code:`dateutil.rrule.rrule`.
@@ -200,6 +229,11 @@ class Calendar:
             is the default of the :code:`dateutil.rrule` library.
         **kwargs : dict
             additional arguments to pass to :code:`dateutil.rrule.rrule`
+
+        Raises
+        ------
+        ValueError
+            if the frequency is not recognised
 
         Examples
         --------
@@ -318,6 +352,11 @@ class Calendar:
         -------
         Calendar
             the calendar
+
+        Raises
+        ------
+        TypeError
+            if starting or ending is not a date
 
         Examples
         --------
@@ -752,21 +791,26 @@ class Calendar:
             a filtering function (receives each date as argument)
         year : int, optional
             pass a value to filter dates of the given year only
-        semester : int, optional (1 or 2)
+        semester : {1, 2}, optional
             pass a value to filter dates of the given semester only
-        quarter : int, optional (1, 2, 3, or 4)
+        quarter : {1, 2, 3, 4}, optional
             pass a value to filter dates of the given quarter only
-        month : int, optional (1 through 12)
-            pass a value to filter dates of the given month only
-        week : int, optional (1 through 53)
-            pass a value to filter dates of the given week number only
-        weekday : int, optional (0 through 6)
+        month : int, optional
+            pass a value (1 to 12) to filter dates of the given month only
+        week : int, optional
+            pass a value (1 to 53) to filter dates of the given ISO week number only
+        weekday : int, optional
             pass a value to filter dates of the given weekday only
             Monday = 0, Tuesday = 1... Sunday = 6
 
         Returns
         -------
         Calendar
+
+        Raises
+        ------
+        ValueError
+            if no criterion is given, or func is not callable
 
         Examples
         --------
@@ -916,15 +960,20 @@ class Calendar:
 
         Parameters
         ----------
-        frequency : str
+        frequency : {"Y", "H", "T", "Q", "M", "W", "W-MON", "W-TUE", "W-WED", "W-THU", "W-FRI", "W-SAT", "W-SUN"}
             the frequency
-        base : int
+        base : {1, 0}, optional
             the index of the first day each frequency
 
         Returns
         -------
         datemap
             The datemap
+
+        Raises
+        ------
+        ValueError
+            if the frequency is not recognised
 
         Notes
         -----
@@ -953,12 +1002,18 @@ class Calendar:
 
         Parameters
         ----------
-        frequency : str
-            the frequency at which to reset the counter
+        frequency : {"YS", "HS", "TS", "QS", "MS", "WS"}
+            the period at whose start the count is zero: year, semester,
+            trimester, quarter, month or week
 
         Returns
         -------
         datemap
+
+        Raises
+        ------
+        ValueError
+            if the frequency is not recognised
         """
         if ("daysfrom", frequency) not in self.__datemaps__:
             self.__datemaps__[("daysfrom", frequency)] = utils.daysfrom(
@@ -973,12 +1028,18 @@ class Calendar:
 
         Parameters
         ----------
-        frequency : str
-            the frequency at which to reset the counter
+        frequency : {"YE", "HE", "TE", "QE", "ME", "WE"}
+            the period at whose end the count is zero: year, semester,
+            trimester, quarter, month or week
 
         Returns
         -------
         datemap
+
+        Raises
+        ------
+        ValueError
+            if the frequency is not recognised
         """
         if ("daysto", frequency) not in self.__datemaps__:
             self.__datemaps__[("daysto", frequency)] = utils.daysto(
@@ -998,14 +1059,31 @@ class Calendar:
             the left-bound of the calendar
         that : datetime.date
             the right-bound of the calendar
-        bounds : str, optional
-            whether to include this or that in the count
-            one of 'both', 'left' (default) or 'right' or None
+        bounds : {"left", "both", "right"} or None, optional
+            which of the two dates to count if in the calendar: the earlier one
+            ("left"), the later one ("right"), both, or neither (None)
 
         Returns
         --------
         int
             The number of dates between this and that
+
+        Raises
+        ------
+        ValueError
+            if bounds is not recognised
+
+        Examples
+        --------
+        >>> calendar = Calendar(
+        ...     [datetime.date(2020, 1, day) for day in (2, 3, 6, 7)]
+        ... )
+        >>> calendar.daysbetween(datetime.date(2020, 1, 2), datetime.date(2020, 1, 7))
+        3
+        >>> calendar.daysbetween(
+        ...     datetime.date(2020, 1, 2), datetime.date(2020, 1, 7), bounds="both"
+        ... )
+        4
         """
         if bounds == "both":
             return len(
@@ -1052,6 +1130,21 @@ class Calendar:
         -------
         datetime.date
             the date in the calendar days-away from the given date
+
+        Raises
+        ------
+        ValueError
+            if the date is not in the calendar
+        IndexError
+            if the result falls outside the calendar
+
+        Examples
+        --------
+        >>> calendar = Calendar(
+        ...     [datetime.date(2020, 1, day) for day in (2, 3, 6, 7)]
+        ... )
+        >>> calendar.offset(datetime.date(2020, 1, 3), 1)
+        datetime.date(2020, 1, 6)
         """
         if isinstance(date, collections.abc.Iterable):
             return [self.offset(date=d, days=days) for d in date]
@@ -1073,6 +1166,7 @@ class Calendar:
         Allowed values for the grouper:
             - callable - the callable will receive the date and must return a hashable value
             - frequency criterion - a string representing a frequency
+            - iterable - one key per date of the calendar
 
         Frequency criteria include:
             - :code:`W`: group by week number each year (same as :code:`W-SUN`)
@@ -1085,13 +1179,19 @@ class Calendar:
 
         Parameters
         ----------
-        grouper : str, callable
+        grouper : str, callable or iterable
             the criterion to group dates by
 
         Returns
         -------
         :class:`doubledate.calendar.Collection`
             Collection of calendars
+
+        Raises
+        ------
+        ValueError
+            if the frequency is not recognised, or the iterable's length differs from the
+            calendar's
 
         Examples
         --------
@@ -1189,7 +1289,7 @@ class Calendar:
         ----------
         on : BD
             the business day on which to split
-        side : {'left','right'}
+        side : {"left", "right"}, optional
             whether to start or end each period on the split
         starting : BD
             the business day on which to split (with side :code:`left`)
@@ -1201,6 +1301,13 @@ class Calendar:
         Collection
             The collection of calendars each starting or ending
             on the given business day
+
+        Raises
+        ------
+        ValueError
+            unless exactly one of on, starting or ending is given
+        TypeError
+            if the given value is not a BD
 
         Examples
         --------
@@ -1279,6 +1386,19 @@ class Calendar:
         datetime.date
             The first date strictly after the given date
 
+        Raises
+        ------
+        KeyError
+            if there is no date strictly after the given one, and no default is given
+
+        Examples
+        --------
+        >>> calendar = Calendar(
+        ...     [datetime.date(2020, 1, day) for day in (2, 3, 6, 7)]
+        ... )
+        >>> calendar.fa(datetime.date(2020, 1, 3))
+        datetime.date(2020, 1, 6)
+
         See Also
         --------
         Calendar.lb
@@ -1328,6 +1448,19 @@ class Calendar:
         -------
         datetime.date
             the most recent date strictly before date
+
+        Raises
+        ------
+        KeyError
+            if there is no date strictly before the given one, and no default is given
+
+        Examples
+        --------
+        >>> calendar = Calendar(
+        ...     [datetime.date(2020, 1, day) for day in (2, 3, 6, 7)]
+        ... )
+        >>> calendar.lb(datetime.date(2020, 1, 6))
+        datetime.date(2020, 1, 3)
 
         See Also
         --------
@@ -1387,7 +1520,7 @@ class Calendar:
         ----------
         date : datetime.date
             the lookup date
-        side : 'left', 'right'
+        side : {"left", "right"}, optional
             direction to search if date is not in calendar
         default : optional
             default value if the given date is strictly before (after)
@@ -1403,6 +1536,8 @@ class Calendar:
         KeyError
             if date is before (after) the first (last) date
             in the calendar, and no default is provided
+        ValueError
+            if side is not recognised and the date is not in the calendar
 
         Examples
         --------
@@ -1465,13 +1600,32 @@ class Calendar:
         ------------
         other : iterable
             other calendar
-        fallback : str
-            one of 'drop', 'previous' (a.k.a. 'ffill' or 'last'),
-            'next' (a.k.a. 'bfill' or 'following')
+        fallback : {"drop", "previous", "ffill", "last", "next", "bfill", "following"}, optional
+            what to do with a date which is not in other: "drop" it (default), or replace
+            it with the previous ("previous", "ffill" or "last") or following ("next",
+            "bfill" or "following") date in other
 
         Returns
         -------
         Calendar
+
+        Raises
+        ------
+        ValueError
+            if fallback is not recognised
+        KeyError
+            if other has no previous (following) date to fall back to
+
+        Examples
+        --------
+        >>> calendar = Calendar(
+        ...     [datetime.date(2020, 1, day) for day in (2, 3, 6, 7)]
+        ... )
+        >>> other = [datetime.date(2020, 1, 1), datetime.date(2020, 1, 6)]
+        >>> calendar.snap(other).dates
+        [datetime.date(2020, 1, 6)]
+        >>> calendar.snap(other, fallback="previous").dates
+        [datetime.date(2020, 1, 1), datetime.date(2020, 1, 6)]
         """
         if fallback not in [
             "drop",
@@ -1537,6 +1691,11 @@ class Calendar:
         Returns
         -------
         datetime.date
+
+        Raises
+        ------
+        ValueError
+            if the date is not in the calendar
         """
         for i in range(self.index(date), -1, -1):
             if self[i].month == date.month and self[i].year == date.year:
@@ -1556,6 +1715,11 @@ class Calendar:
         Returns
         -------
         datetime.date
+
+        Raises
+        ------
+        ValueError
+            if the date is not in the calendar
         """
         for i in range(self.index(date), len(self)):
             if self[i].month == date.month and self[i].year == date.year:
@@ -1575,6 +1739,11 @@ class Calendar:
         Returns
         -------
         datetime.date
+
+        Raises
+        ------
+        ValueError
+            if the date is not in the calendar
         """
         for i in range(self.index(date), -1, -1):
             if (
@@ -1597,6 +1766,11 @@ class Calendar:
         Returns
         -------
         datetime.date
+
+        Raises
+        ------
+        ValueError
+            if the date is not in the calendar
         """
         for i in range(self.index(date), len(self)):
             if (
@@ -1619,6 +1793,11 @@ class Calendar:
         Returns
         -------
         datetime.date
+
+        Raises
+        ------
+        ValueError
+            if the date is not in the calendar
         """
         for i in range(self.index(date), -1, -1):
             if (
@@ -1641,6 +1820,11 @@ class Calendar:
         Returns
         -------
         datetime.date
+
+        Raises
+        ------
+        ValueError
+            if the date is not in the calendar
         """
         for i in range(self.index(date), len(self)):
             if (
@@ -1663,6 +1847,11 @@ class Calendar:
         Returns
         -------
         datetime.date
+
+        Raises
+        ------
+        ValueError
+            if the date is not in the calendar
         """
         for i in range(self.index(date), -1, -1):
             if (
@@ -1685,6 +1874,11 @@ class Calendar:
         Returns
         -------
         datetime.date
+
+        Raises
+        ------
+        ValueError
+            if the date is not in the calendar
         """
         for i in range(self.index(date), len(self)):
             if (
@@ -1707,6 +1901,11 @@ class Calendar:
         Returns
         -------
         datetime.date
+
+        Raises
+        ------
+        ValueError
+            if the date is not in the calendar
         """
         for i in range(self.index(date), -1, -1):
             if self[i].year == date.year:
@@ -1726,6 +1925,11 @@ class Calendar:
         Returns
         -------
         datetime.date
+
+        Raises
+        ------
+        ValueError
+            if the date is not in the calendar
         """
         for i in range(self.index(date), len(self)):
             if self[i].year == date.year:
@@ -1810,16 +2014,24 @@ class Collection:
 
         Allowed values for the onerror parameter:
             - 'skip' to skip empty calendars
-            - 'raise' to raise an error
+            - 'raise' (default) to raise an error
+            - 'drop', same as 'skip'
+            - 'first' or 'last' to fall back to the period's first or last date
+            - a callable, which receives the period's calendar and returns a date
 
         Parameters
         ----------
-        onerror : str
+        onerror : {"raise", "skip", "drop", "first", "last"} or callable, optional
             handling policy for empty calendars
 
         Returns
         -------
         Calendar
+
+        Raises
+        ------
+        IndexError
+            if ``onerror`` is "raise" (default) and a period has no such date
         """
         return self.apply(lambda period: period[0], onerror=onerror).combine()
 
@@ -1829,16 +2041,24 @@ class Collection:
 
         Allowed values for the onerror parameter:
             - 'skip' to skip empty calendars
-            - 'raise' to raise an error
+            - 'raise' (default) to raise an error
+            - 'drop', same as 'skip'
+            - 'first' or 'last' to fall back to the period's first or last date
+            - a callable, which receives the period's calendar and returns a date
 
         Parameters
         ----------
-        onerror : str
+        onerror : {"raise", "skip", "drop", "first", "last"} or callable, optional
             handling policy for empty calendars
 
         Returns
         -------
         Calendar
+
+        Raises
+        ------
+        IndexError
+            if ``onerror`` is "raise" (default) and a period has no such date
         """
         return self.apply(lambda period: period[-1], onerror=onerror).combine()
 
@@ -1858,20 +2078,27 @@ class Collection:
               business day is not defined
             - 'last' to fall back to the last date in the period when the nth
               business day is not defined
-            - 'raise' to raise an error if the nth business day is not defined
+            - 'raise' (default) to raise an error if the nth business day is not defined
+            - 'drop', same as 'skip'
+            - a callable, which receives the period's calendar and returns a date
 
         Parameters
         ----------
         index : int, slice
             the index or range of indices
-        base : 0, 1
+        base : {0, 1}, optional
             whether indices are 0 or 1 based
-        onerror : str
+        onerror : {"raise", "skip", "drop", "first", "last"} or callable, optional
             handling policy for periods the nth business day is not defined
 
         Returns
         -------
         Calendar
+
+        Raises
+        ------
+        IndexError
+            if ``onerror`` is "raise" (default) and a period has no such date
         """
         if isinstance(index, slice):
             if isinstance(index.start, numbers.Integral):
@@ -1968,7 +2195,7 @@ class Collection:
         func : callable
             function receiving each calendar and returning a date, a list of dates
             or a Calendar
-        onerror : str, callable, optional
+        onerror : {"raise", "skip", "drop", "first", "last"} or callable, optional
             handling policy when :code:`func` raises: 'raise' (default), 'skip'
             (or 'drop'), 'first', 'last', or a callable receiving the calendar and
             returning a date
@@ -1976,6 +2203,12 @@ class Collection:
         Returns
         -------
         Collection
+
+        Raises
+        ------
+        ValueError
+            if func is not callable, or returns something else than a date, a list of
+            dates or a Calendar
         """
         if not callable(func):
             raise ValueError("Expected func to be a callable function")

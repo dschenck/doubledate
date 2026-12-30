@@ -198,8 +198,7 @@ def sow(date: D, offset: int = 0, weekday: Weekday = "MON") -> D:
     Returns the start of the week, i.e. the first date on or before the given date whose
     weekday is equal to the weekday argument, and offset by a given number of weeks.
 
-    Weekday must be one of :code:`'MON'`, :code:`'TUE'`, :code:`'WED'`, :code:`'THU'`,
-    :code:`'FRI'`, :code:`'SAT'` or :code:`'SUN'`.
+    The weekday is given by name, or as an integer (Monday is 0).
 
     Parameters
     ----------
@@ -208,13 +207,18 @@ def sow(date: D, offset: int = 0, weekday: Weekday = "MON") -> D:
     offset : int, optional
         the number of weeks from which to offset the most recent start
         of the week (default is 0)
-    weekday : str, optional
+    weekday : {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"} or int, optional
         the weekday which defines the start of the week (default is :code:`"MON"`)
 
     Returns
     -------
     :code:`datetime.date`
         The start of the week
+
+    Raises
+    ------
+    KeyError
+        if the weekday is not a recognised name
 
     Examples
     --------
@@ -249,12 +253,11 @@ def next(weekday: Weekday, *, asof: datetime.date | None = None) -> datetime.dat
     Returns the first weekday strictly after the :code:`asof` date (or today) for which
     the weekday is equal to the passed :code:`weekday` argument.
 
-    Weekday must be one of :code:`'MON'`, :code:`'TUE'`, :code:`'WED'`, :code:`'THU'`,
-    :code:`'FRI'`, :code:`'SAT'` or :code:`'SUN'`.
+    The weekday is given by name, or as an integer (Monday is 0).
 
     Parameters
     ----------
-    weekday : str
+    weekday : {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"} or int
         the target weekday
     asof : datetime.date, optional
         the date from which to determine the next date (default is :code:`today`)
@@ -263,6 +266,11 @@ def next(weekday: Weekday, *, asof: datetime.date | None = None) -> datetime.dat
     -------
     :code:`datetime.date`
         The first weekday strictly after the asof date
+
+    Raises
+    ------
+    KeyError
+        if the weekday is not a recognised name
 
     Examples
     --------
@@ -286,8 +294,7 @@ def eow(date: D, offset: int = 0, weekday: Weekday = "SUN") -> D:
     weekday is equal to the :code:`weekday` argument, and offset by a given number
     of weeks.
 
-    Weekday must be one of :code:`'MON'`, :code:`'TUE'`, :code:`'WED'`, :code:`'THU'`,
-    :code:`'FRI'`, :code:`'SAT'` or :code:`'SUN'`.
+    The weekday is given by name, or as an integer (Monday is 0).
 
     Parameters
     ----------
@@ -296,7 +303,7 @@ def eow(date: D, offset: int = 0, weekday: Weekday = "SUN") -> D:
     offset : int, optional
         the number of weeks from which to offset the most recent end
         of the week (default is 0)
-    weekday : str, optional
+    weekday : {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"} or int, optional
         the weekday which defines the end of the week (default is :code:`"SUN"`)
 
     Returns
@@ -304,6 +311,11 @@ def eow(date: D, offset: int = 0, weekday: Weekday = "SUN") -> D:
     :code:`datetime.date`
         The end of the week
 
+
+    Raises
+    ------
+    KeyError
+        if the weekday is not a recognised name
 
     Examples
     --------
@@ -336,7 +348,7 @@ def last(weekday: Weekday, *, asof: datetime.date | None = None) -> datetime.dat
 
     Parameters
     ----------
-    weekday : str
+    weekday : {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"} or int
         the target weekday
     asof : datetime.date, optional
         the date from which to determine the last date (default is :code:`today`)
@@ -345,6 +357,11 @@ def last(weekday: Weekday, *, asof: datetime.date | None = None) -> datetime.dat
     -------
     :code:`datetime.date`
         The most recent weekday strictly before the asof date
+
+    Raises
+    ------
+    KeyError
+        if the weekday is not a recognised name
 
     Examples
     --------
@@ -570,6 +587,14 @@ def sot(date: D, offset: int = 0) -> D:
     -------
     datetime.date
         The start of the trimester
+
+    Examples
+    --------
+    >>> sot(datetime.date(2020, 5, 15))
+    datetime.date(2020, 5, 1)
+
+    >>> sot(datetime.date(2020, 5, 15), 1)
+    datetime.date(2020, 9, 1)
     """
     return (eot(date, offset) - datetime.timedelta(3 * 31 + 1)).replace(day=1)
 
@@ -590,6 +615,14 @@ def eos(date: D, offset: int = 0) -> D:
     -------
     datetime.date
         The end of the semester
+
+    Examples
+    --------
+    >>> eos(datetime.date(2020, 5, 15))
+    datetime.date(2020, 6, 30)
+
+    >>> eos(datetime.date(2020, 5, 15), 1)
+    datetime.date(2020, 12, 31)
     """
     return eom(
         date.replace(
@@ -616,6 +649,14 @@ def sos(date: D, offset: int = 0) -> D:
     -------
     datetime.date
         The start of the semester
+
+    Examples
+    --------
+    >>> sos(datetime.date(2020, 5, 15))
+    datetime.date(2020, 1, 1)
+
+    >>> sos(datetime.date(2020, 5, 15), 1)
+    datetime.date(2020, 7, 1)
     """
     return (eos(date, offset) - datetime.timedelta(5 * 31 + 1)).replace(day=1)
 
@@ -636,6 +677,14 @@ def soy(date: D, offset: int = 0) -> D:
     -------
     datetime.date
         The start of the year
+
+    Examples
+    --------
+    >>> soy(datetime.date(2020, 5, 15))
+    datetime.date(2020, 1, 1)
+
+    >>> soy(datetime.date(2020, 5, 15), 1)
+    datetime.date(2021, 1, 1)
     """
     return type(date)(date.year + offset, 1, 1)
 
@@ -656,6 +705,14 @@ def eoy(date: D, offset: int = 0) -> D:
     -------
     datetime.date
         The end of the year
+
+    Examples
+    --------
+    >>> eoy(datetime.date(2020, 5, 15))
+    datetime.date(2020, 12, 31)
+
+    >>> eoy(datetime.date(2020, 5, 15), 1)
+    datetime.date(2021, 12, 31)
     """
     return type(date)(date.year + offset, 12, 31)
 
@@ -669,9 +726,16 @@ def floor(date: D, frequency: str) -> D:
     ----------
     date : datetime-like
         the date
-    frequency : str
+    frequency : {"Y", "H", "T", "Q", "M", "W", "W-MON", "W-TUE", "W-WED", "W-THU", "W-FRI", "W-SAT", "W-SUN"}
         one of Y, H, T, Q, M, W or W-MON...W-SUN for, respectively, year, semester,
         trimester, quarter, month, week (or specific weekday)
+
+    Raises
+    ------
+    ValueError
+        if the frequency is not recognised
+    KeyError
+        if the weekday of a weekly frequency is not recognised
 
     Examples
     --------
@@ -707,9 +771,16 @@ def ceil(date: D, frequency: str) -> D:
     ----------
     date : datetime-like
         the date to offset
-    frequency : str
+    frequency : {"Y", "H", "T", "Q", "M", "W", "W-MON", "W-TUE", "W-WED", "W-THU", "W-FRI", "W-SAT", "W-SUN"}
         one of Y, H, T, Q, M, W or W-MON...W-SUN for, respectively, year, semester,
         trimester, quarter, month, week (or specific weekday)
+
+    Raises
+    ------
+    ValueError
+        if the frequency is not recognised
+    KeyError
+        if the weekday of a weekly frequency is not recognised
 
     Examples
     --------
@@ -798,6 +869,11 @@ def parse(
     Returns
     -------
     datetime.date
+
+    Raises
+    ------
+    ValueError
+        if the string cannot be read as a date
     """
     if isinstance(date, datetime.date):
         return date
@@ -839,8 +915,9 @@ def offset(
     years : int, optional
         to offset the reference date by *n* years. See notes below
         if the reference date is 29 February
-    to : str, optional
-        to offset the reference date to a given period start or period end
+    to : {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN", "EOM", "EOQ", "EOS", "EOY"}, optional
+        the next given weekday (the date itself if it already falls on it), or the
+        end of the month, quarter, semester or year
     handle : int, function, optional
         optional callback function (or integer) to customize the way out-of-range
         dates are handled (e.g. 31 Jan + 1m). See note below
@@ -1134,19 +1211,26 @@ def dayof(
 
     Parameters
     ----------
-    frequency : str
+    frequency : {"Y", "H", "T", "Q", "M", "W", "W-MON", "W-TUE", "W-WED", "W-THU", "W-FRI", "W-SAT", "W-SUN"}
         one of Y, H, T, Q, M, W, W-MON, W-TUE, W-WED, W-THU, W-FRI, W-SAT, W-SUN
     dates : datetime, iterable, optional
         either a date or an iterable of dates
     calendar : iterable, optional
         custom calendar to use
-    base : int, defaults to 1
+    base : {0, 1}, optional
         whether the first date of the frequency should have value 0 or 1
 
     Returns
     -------
     int, list or datemap
         see notes below
+
+    Raises
+    ------
+    ValueError
+        if the frequency is not recognised, or neither dates nor a calendar is given
+    KeyError
+        if a date is not in the custom calendar
 
     Examples
     --------
@@ -1275,12 +1359,19 @@ def daysfrom(
 
     Parameters
     ----------
-    frequency : str
+    frequency : {"YS", "HS", "TS", "QS", "MS", "WS"}
         one of YS, HS, TS, QS, MS, WS
     dates : datetime, iterable, optional
         either a date or an iterable of dates
     calendar : iterable, optional
         iterable of dates to use as custom calendar
+
+    Raises
+    ------
+    ValueError
+        if the frequency is not recognised, or neither dates nor a calendar is given
+    KeyError
+        if a date is not in the custom calendar
 
     Notes
     -----
@@ -1362,12 +1453,19 @@ def daysto(
 
     Parameters
     ----------
-    frequency : str
+    frequency : {"YE", "HE", "TE", "QE", "ME", "WE"}
         one of YE, HE, TE, QE, ME, WE
     dates : datetime, iterable, optional
         either a date or an iterable of dates
     calendar : iterable, optional
         custom calendar to use
+
+    Raises
+    ------
+    ValueError
+        if the frequency is not recognised, or neither dates nor a calendar is given
+    KeyError
+        if a date is not in the custom calendar
 
     Examples
     --------
@@ -1443,12 +1541,17 @@ def weekdayof(frequency: str, date: datetime.date, *, base: int = 1) -> int:
 
     Parameters
     ----------
-    frequency : str
+    frequency : {"Y", "H", "T", "Q", "M"}
         one of Y, H, T, Q, M
     date : datetime-like
         the date
-    base : int
+    base : {1, 0}, optional
         whether to consider the first date as 0 or 1
+
+    Raises
+    ------
+    ValueError
+        if the frequency is not recognised
 
     Examples
     --------
