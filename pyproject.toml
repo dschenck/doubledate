@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=42", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -15,14 +15,14 @@ keywords = [
     "calendar"
 ]
 readme = { file = "README.md", "content-type" = "text/markdown" }
-urls = { "Homepage" = "https://doubledate.readthedocs.io/en/latest" }
 dynamic = ["version"]
 dependencies = [
     "python-dateutil",
     "sortedcontainers",
 ]
 requires-python = ">=3.11"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
@@ -32,17 +32,61 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
     "Typing :: Typed",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
+
+[project.urls]
+Homepage = "https://doubledate.readthedocs.io/en/latest"
+Documentation = "https://doubledate.readthedocs.io/en/latest"
+Source = "https://github.com/dschenck/doubledate"
+Issues = "https://github.com/dschenck/doubledate/issues"
+Changelog = "https://doubledate.readthedocs.io/en/latest/source/changelog.html"
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.dynamic]
+version = { attr = "doubledate.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["doubledate", "doubledate.*"]
 
 [tool.setuptools.package-data]
 doubledate = ["py.typed"]
 
-# development tools (PEP 735); installed by default by `uv sync`,
+# development tools (PEP 735); `dev` is installed by default by `uv sync`,
 # or with `pip install --group dev` (pip >= 25.1)
 [dependency-groups]
-dev = [
-    "pytest",
-    "ruff==0.15.5",  # keep in sync with .github/workflows/testing-and-linting.yml
+test = [
+    "pytest==9.2.0",
+    "coverage==7.18.1",
 ]
+lint = [
+    "ruff==0.15.5",  # keep in sync with .github/workflows/testing-and-linting.yml
+    "mypy==2.3.1",
+    "types-python-dateutil==2.9.0.20261223",
+]
+dev = [
+    { include-group = "test" },
+    { include-group = "lint" },
+    "build==1.6.1",
+    "twine==7.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["*.py"]
+python_functions = ["test*", "regress"]
+
+[tool.coverage.run]
+branch = true
+source = ["doubledate"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["doubledate"]
+
+# sortedcontainers ships without type information
+[[tool.mypy.overrides]]
+module = ["sortedcontainers.*"]
+ignore_missing_imports = true

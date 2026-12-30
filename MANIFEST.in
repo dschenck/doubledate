@@ -1,0 +1,5 @@
+# files the sdist needs on top of what setuptools includes by default
+graft docs
+graft tests
+prune docs/_build
+global-exclude *.py[cod]
