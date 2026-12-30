@@ -480,7 +480,6 @@ def test_last_accepts_integer_weekday():
         "2020 03 04",
         "20200304",
         "2020-03-04T10:00:00+01:00",
-        "due 2020-03-04",
     ],
 )
 @pytest.mark.parametrize("dayfirst", [True, False])
@@ -628,3 +627,15 @@ def test_weekdayof_rejects_unknown_frequency():
 def test_parse_returns_dates_unchanged():
     date = dtwo.date(2020, 1, 1)
     assert dtwo.parse(date) is date
+
+
+@pytest.mark.parametrize("value", ["invoice 12", "due 2020-03-04"])
+def test_parse_rejects_other_text_by_default(value):
+    with pytest.raises(ValueError):
+        dtwo.parse(value)
+
+
+@pytest.mark.parametrize("dayfirst", [True, False])
+def test_parse_fuzzy_reads_year_first_dates_within_text(dayfirst):
+    parsed = dtwo.parse("due 2020-03-04", dayfirst=dayfirst, fuzzy=True)
+    assert parsed == dtwo.date(2020, 3, 4)

@@ -775,7 +775,7 @@ def parse(
     date: str | datetime.date,
     dayfirst: bool = True,
     yearfirst: bool = True,
-    fuzzy: bool = True,
+    fuzzy: bool = False,
 ) -> datetime.date:
     """
     Parses a string into a datetime.date object.
@@ -791,7 +791,8 @@ def parse(
     date : str, datetime.date
         the value to parse
     dayfirst, yearfirst, fuzzy : bool, optional
-        passed through to :code:`dateutil.parser.parse`. ``dayfirst`` (default True)
+        passed through to :code:`dateutil.parser.parse`. ``fuzzy`` defaults to False;
+        ``dayfirst`` (default True)
         is ignored for dates written year first
 
     Returns
