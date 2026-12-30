@@ -104,6 +104,7 @@ The library also comes with an additional suite of utility functions:
    :caption: Contents
 
    source/installation
+   source/guide
    source/behaviour
    source/utils/doubledate.utils
    source/Calendar/doubledate.Calendar
