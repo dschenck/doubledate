@@ -13,6 +13,13 @@ Breaking changes
 - :code:`diem.replace` raises a :code:`ValueError` for :code:`month=0`, :code:`day=0`
   or an empty :code:`fold`, which were previously ignored
 
+Bug fixes
+
+- :code:`dayof` with :code:`"W-MON"` to :code:`"W-SUN"` returned wrong positions for a
+  list of dates or a custom calendar
+- :code:`dayof`, :code:`daysfrom` and :code:`daysto` miscounted :code:`datetime` objects
+  with different times of day
+
 Version 0.1.0 (24 November 2026)
 ----------------------------------
 Breaking changes

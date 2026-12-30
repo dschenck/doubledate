@@ -1016,6 +1016,24 @@ def offset(
     )
 
 
+def _calendar_day(date: datetime.date) -> datetime.date:
+    """
+    Returns the date without its time of day, to compare against period bounds.
+    """
+    return date.date() if isinstance(date, datetime.datetime) else date
+
+
+def _period_end(date: datetime.date, frequency: str) -> datetime.date:
+    """
+    Returns the last day of the period containing the date, as counted by dayof.
+
+    Unlike ceil, "W-THU" means a week *starting* on Thursday.
+    """
+    if frequency.startswith("W-"):
+        return _calendar_day(floor(date, frequency)) + datetime.timedelta(days=6)
+    return _calendar_day(ceil(date, frequency))
+
+
 class datemap(Generic[V]):
     """
     Read-only sorted dictionary mapping dates to values.
@@ -1202,14 +1220,14 @@ def dayof(
         if isinstance(dates, (datetime.date, datetime.datetime)):
             return (dates - floor(dates, frequency)).days + base
         for date in sorted(dates):
-            if end is None or date > end:
-                start, end = floor(date, frequency), ceil(date, frequency)
+            if end is None or _calendar_day(date) > end:
+                start, end = floor(date, frequency), _period_end(date, frequency)
             mapping[date] = (date - start).days + base
         return datemap(mapping)[dates]
 
     for date in sorted(calendar):
-        if end is None or date > end:
-            end, counter = ceil(date, frequency), base
+        if end is None or _calendar_day(date) > end:
+            end, counter = _period_end(date, frequency), base
         else:
             counter += 1
         mapping[date] = counter
@@ -1398,7 +1416,7 @@ def daysto(
         if isinstance(dates, (datetime.date, datetime.datetime)):
             return (ceil(dates, FREQUENCIES[frequency]) - dates).days
         for date in sorted(dates, reverse=True):
-            if start is None or date < start:
+            if start is None or _calendar_day(date) < _calendar_day(start):
                 start, end = (
                     floor(date, FREQUENCIES[frequency]),
                     ceil(date, FREQUENCIES[frequency]),
@@ -1407,7 +1425,7 @@ def daysto(
         return datemap(mapping)[dates]
 
     for date in sorted(calendar, reverse=True):
-        if start is None or date < start:
+        if start is None or _calendar_day(date) < _calendar_day(start):
             start, counter = floor(date, FREQUENCIES[frequency]), 0
         else:
             counter += 1
