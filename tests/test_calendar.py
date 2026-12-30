@@ -1,3 +1,4 @@
+import dateutil.rrule
 import pytest
 import datetime
 import doubledate as dtwo
@@ -645,3 +646,236 @@ def test_create_rejects_unknown_frequency():
             starting=datetime.datetime(2023, 1, 1),
             ending=datetime.datetime(2023, 1, 31),
         )
+
+
+D = dtwo.date
+
+
+@pytest.fixture
+def daily():
+    return dtwo.Calendar.create(
+        "D", starting=D(2020, 1, 1), ending=D(2021, 12, 31), dtype=lambda d: d.date()
+    )
+
+
+def test_bd_validates_its_arguments():
+    with pytest.raises(TypeError):
+        dtwo.BD("1")
+    with pytest.raises(ValueError):
+        dtwo.BD(1, "X")
+    with pytest.raises(ValueError):
+        dtwo.BD(1, base=2)
+
+
+def test_bd_daily_frequency_returns_the_calendar(daily):
+    assert dtwo.BD(1, "D").resolve(daily) is daily
+
+
+@pytest.mark.parametrize(
+    "onerror, expected",
+    [
+        ("skip", []),
+        ("drop", []),
+        ("first", [D(2020, 1, 30)]),
+        ("last", [D(2020, 1, 31)]),
+        (lambda period: period[0], [D(2020, 1, 30)]),
+    ],
+)
+def test_bd_onerror(onerror, expected):
+    calendar = dtwo.Calendar([D(2020, 1, 30), D(2020, 1, 31)])
+    assert dtwo.BD(10).resolve(calendar, onerror=onerror).dates == expected
+
+
+def test_bd_onerror_raise_and_unknown():
+    calendar = dtwo.Calendar([D(2020, 1, 31)])
+    with pytest.raises(IndexError):
+        dtwo.BD(10).resolve(calendar, onerror="raise")
+    with pytest.raises(ValueError):
+        dtwo.BD(10).resolve(calendar, onerror="other")
+
+
+def test_create_from_rrule_string():
+    calendar = dtwo.Calendar.create(
+        rrule="FREQ=DAILY;COUNT=3", starting=dtwo.datetime(2020, 1, 1)
+    )
+    assert calendar.dates == [dtwo.datetime(2020, 1, d) for d in (1, 2, 3)]
+
+
+def test_generate_rejects_non_dates():
+    with pytest.deprecated_call(), pytest.raises(TypeError):
+        dtwo.Calendar.generate("2020-01-01", D(2020, 1, 2))
+
+
+def test_bounds_and_dates(daily):
+    assert (daily.start, daily.first) == (D(2020, 1, 1), D(2020, 1, 1))
+    assert (daily.end, daily.last) == (D(2021, 12, 31), D(2021, 12, 31))
+    assert daily.index([D(2020, 1, 1), D(2020, 1, 3)]) == [0, 2]
+
+
+def test_slicing_by_date_with_a_step(daily):
+    sliced = daily[D(2020, 1, 1) : D(2020, 1, 5) : 2]
+    assert sliced.dates == [D(2020, 1, 1), D(2020, 1, 3), D(2020, 1, 5)]
+
+
+def test_add_a_single_date_and_compare():
+    calendar = dtwo.Calendar([D(2020, 1, 1)])
+    assert (calendar + D(2020, 1, 2)).dates == [D(2020, 1, 1), D(2020, 1, 2)]
+    assert calendar != 1
+    assert calendar != [D(2020, 1, 1), D(2020, 1, 2)]
+    assert calendar != [["unhashable"]]
+
+
+def test_filter_validates_and_combines_criteria(daily):
+    with pytest.raises(ValueError):
+        daily.filter("not callable")
+    with pytest.raises(ValueError):
+        daily.filter()
+
+    filtered = daily.filter(year=2021, semester=1, quarter=2, month=5, weekday=0)
+    assert filtered.dates == [D(2021, 5, d) for d in (3, 10, 17, 24, 31)]
+    assert daily.filter(year=2020, week=2).dates == [
+        D(2020, 1, d) for d in range(6, 13)
+    ]
+
+
+def test_weekends():
+    calendar = dtwo.Calendar.generate(D(2020, 1, 1), D(2020, 1, 7))
+    assert calendar.weekends().dates == [D(2020, 1, 4), D(2020, 1, 5)]
+
+
+@pytest.mark.parametrize(
+    "method, frequency",
+    [("daysfrom", "MS"), ("daysto", "ME")],
+)
+def test_datemaps_are_cached(daily, method, frequency):
+    first = getattr(daily, method)(frequency)
+    assert getattr(daily, method)(frequency) is first
+
+
+@pytest.mark.parametrize(
+    "bounds, expected", [("both", 5), ("left", 4), ("right", 4), (None, 3)]
+)
+def test_daysbetween(daily, bounds, expected):
+    this, that = D(2020, 1, 1), D(2020, 1, 5)
+    assert daily.daysbetween(this, that, bounds=bounds) == expected
+    assert daily.daysbetween(that, this, bounds=bounds) == expected
+
+
+def test_daysbetween_rejects_unknown_bounds(daily):
+    with pytest.raises(ValueError):
+        daily.daysbetween(D(2020, 1, 1), D(2020, 1, 5), bounds="other")
+
+
+def test_offset_errors_and_lists(daily):
+    assert daily.offset([D(2020, 1, 1), D(2020, 1, 2)], 1) == [
+        D(2020, 1, 2),
+        D(2020, 1, 3),
+    ]
+    with pytest.raises(ValueError):
+        daily.offset(D(2019, 1, 1), 1)
+    with pytest.raises(IndexError):
+        daily.offset(D(2020, 1, 1), -1)
+    with pytest.raises(IndexError):
+        daily.offset(D(2021, 12, 31), 1)
+
+
+@pytest.mark.parametrize(
+    "grouper, periods",
+    [("W-FRI", 105), ("T", 6), ("H", 4), ("Y", 2)],
+)
+def test_groupby_frequencies(daily, grouper, periods):
+    assert len(daily.groupby(grouper)) == periods
+
+
+def test_groupby_iterable(daily):
+    assert len(daily.groupby([d.year for d in daily])) == 2
+    with pytest.raises(ValueError):
+        daily.groupby([1])
+    with pytest.raises(ValueError):
+        daily.groupby("X")
+    with pytest.raises(ValueError):
+        daily.groupby(1)
+
+
+def test_split_starting_and_ending(daily):
+    starting = daily.split(starting=dtwo.BD(0))
+    assert all(period.first.day == 1 for period in starting)
+    ending = daily.split(ending=dtwo.BD(-1))
+    assert all(period.last == dtwo.eom(period.last) for period in ending)
+
+    with pytest.raises(ValueError):
+        daily.split()
+    with pytest.raises(TypeError):
+        daily.split(1)
+
+
+def test_lookups_on_lists(daily):
+    dates = [D(2020, 2, 1), D(2020, 3, 1)]
+    assert daily.fa(dates) == [D(2020, 2, 2), D(2020, 3, 2)]
+    assert daily.lb(dates) == [D(2020, 1, 31), D(2020, 2, 29)]
+    assert daily.asof(dates) == dates
+
+
+def test_asof_rejects_unknown_side(daily):
+    with pytest.raises(ValueError):
+        daily.asof(D(2019, 1, 1), side="other")
+
+
+def test_snap_rejects_unknown_fallback(daily):
+    with pytest.raises(ValueError):
+        daily.snap([], fallback="other")
+
+
+def test_apply_to_non_dates(daily):
+    assert daily[:2].apply(lambda d: d.day) == [1, 2]
+    with pytest.raises(ValueError):
+        daily.apply(1)
+
+
+@pytest.mark.parametrize(
+    "start_method, end_method, start, end",
+    [
+        ("som", "eom", D(2020, 5, 1), D(2020, 5, 31)),
+        ("soq", "eoq", D(2020, 4, 1), D(2020, 6, 30)),
+        ("sot", "eot", D(2020, 5, 1), D(2020, 8, 31)),
+        ("sos", "eos", D(2020, 1, 1), D(2020, 6, 30)),
+        ("soy", "eoy", D(2020, 1, 1), D(2020, 12, 31)),
+    ],
+)
+def test_period_bounds(daily, start_method, end_method, start, end):
+    assert getattr(daily, start_method)(D(2020, 5, 15)) == start
+    assert getattr(daily, end_method)(D(2020, 5, 15)) == end
+    # the calendar's own bounds are returned when a period runs past them
+    assert getattr(daily, start_method)(D(2020, 1, 1)) == D(2020, 1, 1)
+    assert getattr(daily, end_method)(D(2021, 12, 31)) == D(2021, 12, 31)
+
+
+def test_pipe(daily):
+    assert daily.pipe(len) == len(daily)
+
+
+def test_difference(daily):
+    assert daily[:3].difference([D(2020, 1, 2)]).dates == [D(2020, 1, 1), D(2020, 1, 3)]
+
+
+def test_groupby_quarter(daily):
+    assert len(daily.groupby("Q")) == 8
+
+
+def test_create_accepts_a_dateutil_frequency():
+    calendar = dtwo.Calendar.create(
+        dateutil.rrule.DAILY,
+        starting=dtwo.datetime(2020, 1, 1),
+        ending=dtwo.datetime(2020, 1, 2),
+    )
+    assert len(calendar) == 2
+
+
+@pytest.mark.parametrize("method", ["som", "soq", "sot", "sos", "soy"])
+def test_period_start_of_a_later_period(daily, method):
+    assert getattr(daily, method)(D(2021, 1, 15)) == D(2021, 1, 1)
+
+
+def test_snap_drops_dates_by_default():
+    calendar = dtwo.Calendar([D(2020, 1, 1), D(2020, 1, 2)])
+    assert calendar.snap([D(2020, 1, 2)]).dates == [D(2020, 1, 2)]

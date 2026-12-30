@@ -33,8 +33,10 @@ jobs:
           python -m pip install -e .
       - name: Test with pytest
         run: |
-          coverage run -m pytest tests/*
+          coverage run -m pytest
+          coverage report
       - name: Upload coverage reports to Codecov
+        if: matrix.python-version == '3.14'
         uses: codecov/codecov-action@v3
         with:
           token: ${{ secrets.CODECOV_TOKEN }}

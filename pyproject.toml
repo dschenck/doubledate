@@ -75,12 +75,14 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-python_files = ["*.py"]
-python_functions = ["test*", "regress"]
 
 [tool.coverage.run]
 branch = true
 source = ["doubledate"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
 
 [tool.mypy]
 python_version = "3.11"

@@ -519,3 +519,106 @@ def test_day_counts_ignore_the_time_of_day():
     falling = [dtwo.datetime(2020, 1, 1, 12), dtwo.datetime(2020, 1, 31, 10)]
     assert list(dtwo.daysto("ME", calendar=falling)) == [1, 0]
     assert dtwo.daysto("ME", falling) == [29, 0]
+
+
+def test_now():
+    before = datetime.datetime.now()
+    assert before <= dtwo.now() <= datetime.datetime.now()
+
+
+@pytest.mark.parametrize(
+    "frequency, start, end",
+    [
+        ("Y", (1, 1), (12, 31)),
+        ("H", (1, 1), (6, 30)),
+        ("T", (5, 1), (8, 31)),
+        ("Q", (4, 1), (6, 30)),
+        ("M", (5, 1), (5, 31)),
+        ("W", (5, 11), (5, 17)),
+        ("W-WED", (5, 13), (5, 20)),
+    ],
+)
+def test_floor_and_ceil(frequency, start, end):
+    date = dtwo.date(2020, 5, 15)
+    assert dtwo.floor(date, frequency) == dtwo.date(2020, *start)
+    assert dtwo.ceil(date, frequency) == dtwo.date(2020, *end)
+
+
+@pytest.mark.parametrize("function", [dtwo.floor, dtwo.ceil])
+def test_floor_and_ceil_reject_unknown_frequencies(function):
+    with pytest.raises(ValueError):
+        function(dtwo.date(2020, 1, 1), "X")
+
+
+def test_isleap_accepts_a_date():
+    assert dtwo.isleap(dtwo.date(2020, 1, 1))
+
+
+def test_offset_by_weekdays_from_a_weekend():
+    with pytest.raises(ValueError):
+        dtwo.offset(dtwo.date(2020, 1, 4), weekdays=1)
+
+
+@pytest.mark.parametrize(
+    "to, expected",
+    [
+        ("WED", (5, 20)),
+        ("FRI", (5, 15)),
+        ("SUN", (5, 17)),
+        ("EOM", (5, 31)),
+        ("EOQ", (6, 30)),
+        ("EOS", (6, 30)),
+        ("EOY", (12, 31)),
+    ],
+)
+def test_offset_to(to, expected):
+    # 15 May 2020 is a Friday
+    assert dtwo.offset(dtwo.date(2020, 5, 15), to=to) == dtwo.date(2020, *expected)
+
+
+def test_offset_to_rejects_unknown_target():
+    with pytest.raises(ValueError):
+        dtwo.offset(dtwo.date(2020, 1, 1), to="X")
+
+
+def test_datemap_membership_and_missing_key():
+    mapping = dtwo.datemap({dtwo.date(2020, 1, 1): 1})
+    assert dtwo.date(2020, 1, 1) in mapping
+    assert len(mapping) == 1
+    with pytest.raises(KeyError):
+        mapping[dtwo.date(2020, 1, 2)]
+
+
+@pytest.mark.parametrize("function", [dtwo.dayof, dtwo.daysfrom, dtwo.daysto])
+def test_day_counts_reject_bad_arguments(function):
+    with pytest.raises(ValueError):
+        function("X", dtwo.date(2020, 1, 1))
+
+
+@pytest.mark.parametrize(
+    "function, frequency", [(dtwo.dayof, "M"), (dtwo.daysto, "ME")]
+)
+def test_day_counts_need_dates_or_a_calendar(function, frequency):
+    with pytest.raises(ValueError):
+        function(frequency)
+
+
+@pytest.mark.parametrize(
+    "function, frequency, expected",
+    [(dtwo.dayof, "M", 2), (dtwo.daysto, "ME", 29)],
+)
+def test_day_counts_of_dates_within_a_calendar(function, frequency, expected):
+    calendar = [dtwo.date(2020, 1, d) for d in range(1, 32)]
+    date = dtwo.date(2020, 1, 2)
+    assert function(frequency, date, calendar=calendar) == expected
+    assert function(frequency, [date], calendar=calendar) == [expected]
+
+
+def test_weekdayof_rejects_unknown_frequency():
+    with pytest.raises(ValueError):
+        dtwo.weekdayof("W", dtwo.date(2020, 1, 1))
+
+
+def test_parse_returns_dates_unchanged():
+    date = dtwo.date(2020, 1, 1)
+    assert dtwo.parse(date) is date

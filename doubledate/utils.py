@@ -265,10 +265,7 @@ def next(weekday: Weekday, *, asof: datetime.date | None = None) -> datetime.dat
 
     Examples
     --------
-    >>> next("MON") #assume today is Wed 15 Jan 2020
-    datetime.date(2020, 1, 20)
-
-    >>> next("WED")
+    >>> next("WED", asof=datetime.date(2020,1,15))
     datetime.date(2020, 1, 22)
 
     >>> next("MON", asof=datetime.date(2020,1,15))
@@ -350,10 +347,10 @@ def last(weekday: Weekday, *, asof: datetime.date | None = None) -> datetime.dat
 
     Examples
     --------
-    >>> last("MON") #assume today is Wed 15 Jan 2020
+    >>> last("MON", asof=datetime.date(2020, 1, 15))
     datetime.date(2020, 1, 13)
 
-    >>> last("SUN")
+    >>> last("SUN", asof=datetime.date(2020, 1, 15))
     datetime.date(2020, 1, 12)
 
     >>> last("WED", asof=datetime.date(2020, 1, 15))
@@ -1011,7 +1008,7 @@ def offset(
         raise ValueError(
             f"to should be one of MON,...,SUN or one of EOM,EOQ,EOS,EOY; received {to}"
         )
-    raise ValueError(  # unreachable: exactly one argument was checked above
+    raise ValueError(  # pragma: no cover (unreachable)
         "you must pass exactly one of days, weekdays, weeks, months, years or to"
     )
 
