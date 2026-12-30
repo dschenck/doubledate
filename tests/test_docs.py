@@ -45,7 +45,7 @@ def examples():
         for test in finder.find(module):
             if test.examples:
                 yield pytest.param(test.docstring, id=test.name)
-    for path in ("README.md", "docs/index.rst"):
+    for path in ("README.md", "docs/index.rst", "docs/source/behaviour.rst"):
         text = (ROOT / path).read_text(encoding="utf-8")
         if ">>>" in text:
             yield pytest.param(text, id=path)

@@ -104,6 +104,7 @@ The library also comes with an additional suite of utility functions:
    :caption: Contents
 
    source/installation
+   source/behaviour
    source/utils/doubledate.utils
    source/Calendar/doubledate.Calendar
    source/diem/doubledate.diem
@@ -111,6 +112,7 @@ The library also comes with an additional suite of utility functions:
    source/constants/doubledate.constants
    source/Collection/doubledate.Collection
    source/changelog
+   source/contributing
 
 
 Documentation

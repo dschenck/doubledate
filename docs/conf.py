@@ -44,6 +44,9 @@ extensions = [
 intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
 intersphinx_timeout = 30  # seconds; don't let a slow docs.python.org stall the build
 
+# show default values as written in the source; some reprs are not valid Python
+autodoc_preserve_defaults = True
+
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ["_templates"]
 
