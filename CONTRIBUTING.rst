@@ -67,3 +67,13 @@ Changes
 
 Describe any change users can notice in ``docs/source/changelog.rst``, under
 "Unreleased".
+
+Releasing
+---------
+
+1. In a pull request, bump ``__version__`` in ``doubledate/__init__.py`` and turn the
+   "Unreleased" section of the changelog into a dated section for that version.
+2. Once it is merged, publish a GitHub release with the tag ``vX.Y.Z`` and the title
+   ``Version X.Y.Z``. The publishing workflow builds, tests and uploads the package
+   to PyPI through trusted publishing.
+3. Check that the workflow succeeded and that PyPI shows both the wheel and the sdist.
