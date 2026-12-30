@@ -10,8 +10,8 @@
 .. image:: https://readthedocs.org/projects/doubledate/badge/?version=latest
    :target: https://doubledate.readthedocs.io/en/latest/?badge=latest
 
-.. image:: https://img.shields.io/badge/code%20style-black-000000.svg
-   :target: https://github.com/psf/black
+.. image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json
+   :target: https://github.com/astral-sh/ruff
 
-.. image:: https://codecov.io/gh/dschenck/doubledate/branch/master/graph/badge.svg?token=TIJJGYZYK5 
+.. image:: https://codecov.io/gh/dschenck/doubledate/branch/main/graph/badge.svg?token=TIJJGYZYK5 
    :target: https://codecov.io/gh/dschenck/doubledate

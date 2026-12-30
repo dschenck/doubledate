@@ -1,4 +1,5 @@
 # files the sdist needs on top of what setuptools includes by default
+include CONTRIBUTING.rst
 graft docs
 graft tests
 prune docs/_build
