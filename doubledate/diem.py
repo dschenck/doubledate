@@ -1,7 +1,7 @@
 import datetime
 import re
-from typing import Any, TypeVar, overload
 from collections.abc import Callable
+from typing import Any, TypeVar, overload
 
 from . import constants
 
@@ -126,12 +126,14 @@ class diem:
 
         except ValueError:
             if not isinstance(year, int):
-                raise TypeError(f"Expected year to be an integer, received {year}")
+                raise TypeError(
+                    f"Expected year to be an integer, received {year}"
+                ) from None
 
             if fold not in ("back", "forward", None):
                 raise ValueError(
                     f"Expected fold to be one of 'back', 'forward' or None, received {fold}"
-                )
+                ) from None
 
             if fold is None:
                 fold = self.fold

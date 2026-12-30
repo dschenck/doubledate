@@ -1,5 +1,6 @@
-import pytest
 import datetime
+
+import pytest
 
 from doubledate import diem
 
@@ -16,19 +17,19 @@ def test_instantiation():
 
 
 def test_out_of_range():
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         diem(1, 32)
 
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         diem(1, 0)
 
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         diem(1, 100)
 
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         diem(13, 1)
 
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         diem(0, 1)
 
 
