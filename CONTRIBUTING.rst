@@ -1,8 +1,11 @@
 Contributing
 ============
 
-Bug reports and pull requests are welcome on
-`GitHub <https://github.com/dschenck/doubledate>`_.
+Contributions are welcome on `GitHub <https://github.com/dschenck/doubledate>`_:
+bug reports, fixes, documentation and tests. For anything that adds or changes
+functionality, please open an issue first so that it can be discussed. To report a
+security vulnerability, do not open an issue: follow the
+`security policy <https://github.com/dschenck/doubledate/blob/main/SECURITY.md>`_.
 
 Setup
 -----
@@ -23,6 +26,12 @@ With pip (25.1 or later), install the ``dev`` dependency group instead:
 The commands below assume the environment is active; with uv, you can also prefix
 them with ``uv run``.
 
+Please run the checks below before opening a pull request: continuous integration
+runs them all. Tool versions are pinned (in ``pyproject.toml``, and in
+``docs/requirements.txt`` for the documentation), so that a new release cannot break
+unrelated pull requests. To upgrade a tool, change its pin and fix what it reports in
+the same pull request.
+
 Tests
 -----
 
@@ -31,7 +40,7 @@ Tests
     $ coverage run -m pytest
     $ coverage report
 
-Every line and branch must be covered. The examples in the docstrings and in the
+New behaviour needs tests, and so does a bug fix. Every line and branch must be covered. The examples in the docstrings and in the
 documentation run as tests (``tests/test_docs.py``). Name a test file after the
 module it tests, for example ``tests/test_utils.py``.
 
@@ -45,6 +54,14 @@ Formatting, linting and typing
     $ mypy
 
 Public functions are fully annotated.
+
+Code
+----
+
+- The package supports Python 3.11 to 3.15: do not use syntax or standard library
+  features newer than 3.11.
+- The only runtime dependencies are ``python-dateutil`` and ``sortedcontainers``.
+  Please discuss a new one in an issue first.
 
 Docstrings
 ----------
@@ -66,14 +83,17 @@ Changes
 -------
 
 Describe any change users can notice in ``docs/source/changelog.rst``, under
-"Unreleased".
+"Unreleased". Documentation, test and tooling changes do not need an entry.
 
 Releasing
 ---------
 
+For maintainers.
+
 1. In a pull request, bump ``__version__`` in ``doubledate/__init__.py`` and turn the
-   "Unreleased" section of the changelog into a dated section for that version.
+   "Unreleased" section of the changelog into a dated section for that version. While the version is below 1.0, new functionality
+   and breaking changes bump the minor version, and fixes bump the patch version.
 2. Once it is merged, publish a GitHub release with the tag ``vX.Y.Z`` and the title
-   ``Version X.Y.Z``. The publishing workflow builds, tests and uploads the package
+   ``Version X.Y.Z``, using the changelog entries as notes. The publishing workflow builds, tests and uploads the package
    to PyPI through trusted publishing.
 3. Check that the workflow succeeded and that PyPI shows both the wheel and the sdist.
