@@ -27,9 +27,16 @@ With two-digit years, :code:`"10-11-12"` is read as year, day, month:
     >>> dtwo.parse("10-11-12")
     datetime.date(2010, 12, 11)
 
-Parsing is *fuzzy* by default: other text is ignored, and missing parts of a date
-(such as the year) are taken from today's date. Pass :code:`fuzzy=False` to reject
-strings containing unrecognised text.
+Strings containing other text are rejected. Pass :code:`fuzzy=True` to ignore the
+text around a date:
+
+::
+
+    >>> dtwo.parse("traded on 2020-03-04", fuzzy=True)
+    datetime.date(2020, 3, 4)
+
+Missing parts of a date are taken from today's date: :code:`parse("May")` is today's
+day of May of the current year.
 
 Weekly frequencies
 ------------------
