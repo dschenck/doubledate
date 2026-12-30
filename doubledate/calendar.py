@@ -774,13 +774,16 @@ class Calendar:
 
         Examples
         --------
-        Filter dates from 3Q 2020
-        >>> calendar = Calendar(dates) #assume dates is a list of dates
-        >>> calendar.filter(year=2020, quarter=3)
+        Filter dates from 3Q 2021
+
+        >>> calendar = Calendar(dates) #assume dates is every day of 2021
+        >>> len(calendar.filter(year=2021, quarter=3))
+        92
 
         Filter Mondays
-        >>> calendar = Calendar(dates)
-        >>> calendar.filter(lambda date: date.weekday() == 0)
+
+        >>> len(calendar.filter(lambda date: date.weekday() == 0))
+        52
         """
         if func is not None:
             if not callable(func):
@@ -938,7 +941,7 @@ class Calendar:
 
         Examples
         --------
-        >>> calendar = Calendar(dates)
+        >>> calendar = Calendar([datetime.date(2021, 1, 3), datetime.date(2021, 1, 4)])
         >>> calendar.dayof("M")[datetime.date(2021,1,3)]
         1
         """
@@ -1429,10 +1432,12 @@ class Calendar:
             datetime.date(2020, 4, 28)
 
             >>> calendar.asof(datetime.date(2020, 1, 1))
-            KeyError("Out-of-range error: 2020-01-01 is on or before the first date in the calendar")
+            Traceback (most recent call last):
+            ...
+            KeyError: 'Out-of-range error: 2020-01-01 is on or before the first date in the calendar'
 
-            >>> calendar.asof(datetime.date(2020, 1, 1), default=None)
-            None
+            >>> calendar.asof(datetime.date(2020, 1, 1), default=None) is None
+            True
 
         See Also
         --------
@@ -1494,7 +1499,7 @@ class Calendar:
                     pass
                 elif fallback in ["last", "previous", "ffill"]:
                     filtered.append(other.lb(date))
-                elif fallback in ["next", "bfill", "following"]:
+                else:  # "next", "bfill" or "following"
                     filtered.append(other.fa(date))
         return Calendar(filtered)
 

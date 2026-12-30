@@ -209,3 +209,32 @@ def test_hash():
 def test_replace_rejects_falsy_values(kwargs):
     with pytest.raises(ValueError):
         diem(3, 31).replace(**kwargs)
+
+
+def test_comparing_to_other_types():
+    assert diem(1, 1) != 1
+    assert not diem(1, 1) == 1
+
+
+def test_resolve_and_parse_errors():
+    with pytest.raises(TypeError):
+        diem(2, 29).resolve("2021")
+    with pytest.raises(ValueError):
+        diem(2, 29).resolve(2021, fold="other")
+    with pytest.raises(ValueError):
+        diem.parse("not a diem")
+    with pytest.raises(ValueError):
+        diem(3, 31).asof(datetime.date(2020, 1, 1), side="other")
+
+
+def test_resolve_rejects_a_non_integer_year_from_a_custom_dtype():
+    def dtype(year, month, day):
+        raise ValueError
+
+    with pytest.raises(TypeError):
+        diem(2, 29).resolve("2021", dtype=dtype)
+
+
+def test_parse_rejects_other_types():
+    with pytest.raises(ValueError):
+        diem.parse(1)
