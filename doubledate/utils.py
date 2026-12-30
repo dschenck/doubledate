@@ -1219,7 +1219,7 @@ def dayof(
         for date in sorted(dates):
             if end is None or _calendar_day(date) > end:
                 start, end = floor(date, frequency), _period_end(date, frequency)
-            mapping[date] = (date - start).days + base
+            mapping[date] = (_calendar_day(date) - _calendar_day(start)).days + base
         return datemap(mapping)[dates]
 
     for date in sorted(calendar):
@@ -1418,7 +1418,7 @@ def daysto(
                     floor(date, FREQUENCIES[frequency]),
                     ceil(date, FREQUENCIES[frequency]),
                 )
-            mapping[date] = (end - date).days
+            mapping[date] = (_calendar_day(end) - _calendar_day(date)).days
         return datemap(mapping)[dates]
 
     for date in sorted(calendar, reverse=True):

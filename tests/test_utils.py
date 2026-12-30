@@ -516,9 +516,13 @@ def test_day_counts_ignore_the_time_of_day():
     assert dtwo.dayof("M", rising) == [1, 31]
     assert list(dtwo.dayof("M", calendar=rising)) == [1, 2]
 
+    assert list(dtwo.daysfrom("MS", calendar=rising)) == [0, 1]
+    assert list(dtwo.daysto("ME", calendar=rising)) == [1, 0]
+
     falling = [dtwo.datetime(2020, 1, 1, 12), dtwo.datetime(2020, 1, 31, 10)]
-    assert list(dtwo.daysto("ME", calendar=falling)) == [1, 0]
-    assert dtwo.daysto("ME", falling) == [29, 0]
+    assert dtwo.dayof("M", falling) == [1, 31]
+    assert dtwo.daysfrom("MS", falling) == [0, 30]
+    assert dtwo.daysto("ME", falling) == [30, 0]
 
 
 def test_now():
