@@ -18,12 +18,12 @@ permissions:
 
 jobs:
     deploy:
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-24.04
 
         steps:
-            - uses: actions/checkout@v3
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - name: Set up Python
-              uses: actions/setup-python@v3
+              uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
               with:
                   python-version: "3.x"
             - name: Install dependencies
@@ -33,7 +33,7 @@ jobs:
             - name: Build package
               run: python -m build
             - name: Publish package
-              uses: pypa/gh-action-pypi-publish@27b31702a0e7fc50959f5ad993c78deac1bdfc29
+              uses: pypa/gh-action-pypi-publish@27b31702a0e7fc50959f5ad993c78deac1bdfc29 # v1.4.2
               with:
                   user: __token__
                   password: ${{ secrets.PYPI_API_TOKEN }}
