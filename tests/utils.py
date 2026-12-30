@@ -494,3 +494,28 @@ def test_parse_keeps_day_first_for_other_dates(value):
 def test_parse_rejects_impossible_iso_month():
     with pytest.raises(ValueError):
         dtwo.parse("2020-13-01")
+
+
+@pytest.mark.parametrize("weekday", list(dtwo.WEEKDAYS))
+def test_dayof_weeks_starting_on_a_weekday(weekday):
+    dates = [dtwo.date(2020, 1, 1) + dtwo.timedelta(i) for i in range(30)]
+    expected = [(d.weekday() - dtwo.WEEKDAYS[weekday]) % 7 + 1 for d in dates]
+    frequency = "W-" + weekday
+
+    assert [dtwo.dayof(frequency, d) for d in dates] == expected
+    assert dtwo.dayof(frequency, dates) == expected
+
+    # against a calendar, positions count from the calendar's first date in the week,
+    # so start on the weekday itself
+    start = expected.index(1)
+    assert list(dtwo.dayof(frequency, calendar=dates[start:])) == expected[start:]
+
+
+def test_day_counts_ignore_the_time_of_day():
+    rising = [dtwo.datetime(2020, 1, 1, 10), dtwo.datetime(2020, 1, 31, 12)]
+    assert dtwo.dayof("M", rising) == [1, 31]
+    assert list(dtwo.dayof("M", calendar=rising)) == [1, 2]
+
+    falling = [dtwo.datetime(2020, 1, 1, 12), dtwo.datetime(2020, 1, 31, 10)]
+    assert list(dtwo.daysto("ME", calendar=falling)) == [1, 0]
+    assert dtwo.daysto("ME", falling) == [29, 0]
