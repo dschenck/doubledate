@@ -1,15 +1,16 @@
-import sortedcontainers
 import collections
 import collections.abc
 import datetime
 import numbers
-import dateutil.rrule
 import warnings
-from typing import Any, Self, TypeAlias, TypeVar, cast, overload
 from collections.abc import Callable, Hashable, Iterable, Iterator
+from typing import Any, Self, TypeAlias, TypeVar, cast, overload
 
-import doubledate.utils as utils
+import dateutil.rrule
+import sortedcontainers
+
 import doubledate.constants as constants
+import doubledate.utils as utils
 
 T = TypeVar("T")
 
@@ -95,7 +96,7 @@ class BD:
                 else:
                     raise ValueError(
                         f"expected onerror to be one of 'raise', 'skip', 'last', 'first' or a callable, received {onerror}"
-                    )
+                    ) from e
         return Calendar(dates)
 
 
@@ -183,25 +184,20 @@ class Calendar:
             - :code:`S`   for secondly
 
             or any :code:`dateutil.rrule` constant (e.g. :code:`dateutil.rrule.MONTHLY`)
-
         starting : datetime
             The starting date in the calendar.
             Alias for :code:`dtstart` in :code:`dateutil.rrule.rrule`.
-
         ending : datetime
             The last date in the calendar.
             Alias for :code:`until` in :code:`dateutil.rrule.rrule`.
-
         rrule : str, dateutil.rrule.rrule
             A recurrence rule.
             If given a :code:`str`, this will be evaluated as a
             :code:`dateutil.rrule.rrulestr` with the :code:`dtstart`
-
         dtype : None, type
             The datetime type (e.g. :code:`pd.Timestamp`).
             If None is provided, defaults to :code:`datetime.datetime`, which
             is the default of the :code:`dateutil.rrule` library.
-
         **kwargs : dict
             additional arguments to pass to :code:`dateutil.rrule.rrule`
 
@@ -347,6 +343,7 @@ class Calendar:
         warnings.warn(
             "Calendar.generate is marked for deprecation and may be removed in future versions. Use Calendar.create instead",
             DeprecationWarning,
+            stacklevel=2,
         )
 
         if not all(isinstance(d, datetime.date) for d in (starting, ending)):
@@ -687,7 +684,6 @@ class Calendar:
         ----------
         other : iterable
             Other calendar
-
         on : datetime.date
             date from which to join the two calendars together
 
@@ -922,7 +918,6 @@ class Calendar:
         ----------
         frequency : str
             the frequency
-
         base : int
             the index of the first day each frequency
 
@@ -1154,7 +1149,7 @@ class Calendar:
                 )
 
             calendars = collections.defaultdict(lambda: [])
-            for key, date in zip(grouper, self):
+            for key, date in zip(grouper, self, strict=True):
                 calendars[key].append(date)
             return Collection([Calendar(dates) for dates in calendars.values()])
 
@@ -1326,7 +1321,6 @@ class Calendar:
         ----------
         date : datetime.date
             the lookup date
-
         default : optional
             default value if the given date is on or before the first date in the calendar
 
@@ -1471,7 +1465,6 @@ class Calendar:
         ------------
         other : iterable
             other calendar
-
         fallback : str
             one of 'drop', 'previous' (a.k.a. 'ffill' or 'last'),
             'next' (a.k.a. 'bfill' or 'following')
@@ -2005,7 +1998,7 @@ class Collection:
                 else:
                     raise ValueError(
                         "Expected onerror to be one of 'raise', 'skip', 'first', 'last' or a callable"
-                    )
+                    ) from e
 
         for i, value in enumerate(dates):
             if isinstance(value, datetime.date):

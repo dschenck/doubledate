@@ -1,6 +1,8 @@
-import pytest
-import doubledate as dtwo
 import datetime
+
+import pytest
+
+import doubledate as dtwo
 
 
 def test_today():

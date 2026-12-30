@@ -1,5 +1,7 @@
-import pytest
 import datetime
+
+import pytest
+
 import doubledate as dtwo
 
 
@@ -54,7 +56,7 @@ def test_index_and_contains(months):
     with pytest.raises(ValueError):
         months.index("2020-01-01")
     with pytest.raises(ValueError):
-        "2020-01-01" in months
+        assert "2020-01-01" in months
 
 
 @pytest.mark.parametrize(

@@ -1,9 +1,10 @@
 import calendar
 import datetime
-import dateutil.parser
 import re
-from typing import Any, Generic, TypeAlias, TypeVar, cast, overload
 from collections.abc import Callable, Iterable, Iterator, Mapping
+from typing import Any, Generic, TypeAlias, TypeVar, cast, overload
+
+import dateutil.parser
 
 import doubledate.constants as constants
 
@@ -1085,7 +1086,7 @@ class datemap(Generic[V]):
             try:
                 return self._mapping[value]
             except KeyError:
-                raise KeyError(f"{value} not in datemap")
+                raise KeyError(f"{value} not in datemap") from None
         return [self[v] for v in value]
 
 

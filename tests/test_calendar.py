@@ -1,6 +1,8 @@
+import datetime
+
 import dateutil.rrule
 import pytest
-import datetime
+
 import doubledate as dtwo
 
 
@@ -269,7 +271,7 @@ def test_asof(calendar):
     assert calendar.asof(datetime.date(2019, 12, 31)) == datetime.date(2019, 11, 15)
 
     # a date way before the first date
-    with pytest.raises(Exception):
+    with pytest.raises(KeyError):
         calendar.asof(datetime.date(2000, 1, 1))
 
 
