@@ -12,7 +12,7 @@ import pytest
 import doubledate as dtwo
 
 ROOT = pathlib.Path(__file__).parent.parent
-ADDRESS = re.compile(r"0x[0-9a-f]+")
+ADDRESS = re.compile(r"0x[0-9a-fA-F]+")  # upper case on Windows
 
 
 class Checker(doctest.OutputChecker):
