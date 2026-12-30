@@ -20,6 +20,11 @@ Constant           Value         Frequency
 :code:`dtwo.W`     :code:`"W"`   week
 =================  ============  ========================
 
+.. warning::
+
+    :code:`Calendar.create` is the exception: there :code:`"H"` (:code:`dtwo.H`) means
+    **hourly**.
+
 Weekdays
 -------------------------
 Weekdays follow Python's :code:`datetime.date.weekday` convention: Monday is 0 and

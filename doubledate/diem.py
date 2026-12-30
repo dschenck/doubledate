@@ -33,8 +33,15 @@ class diem:
         the month
     day : 1..31
         the day
-    fold : 'back', 'forward'
+    fold : {"back", "forward"}, optional
         how to treat 29 Feb
+
+    Raises
+    ------
+    TypeError
+        if month or day is not an integer
+    ValueError
+        if month, day or fold is out of range
 
     Notes
     -----
@@ -90,7 +97,7 @@ class diem:
         ----------
         year : int
             the year of the date
-        fold : 'back', 'forward', None (default)
+        fold : {"back", "forward"} or None, optional
             how to treat 29 Feb
         dtype : type
             the datetime type to instantiate (default is `datetime.date`)
@@ -99,6 +106,13 @@ class diem:
         -------
         date
             an instance of the dtype with the (year, month, day)
+
+        Raises
+        ------
+        TypeError
+            if year is not an integer
+        ValueError
+            if the date does not exist and fold is not recognised
 
         Notes
         -----
@@ -232,6 +246,11 @@ class diem:
         diem
             parsed input
 
+        Raises
+        ------
+        ValueError
+            if the value cannot be read as a diem
+
         Examples
         --------
         >>> diem.parse("Jan")
@@ -331,9 +350,14 @@ class diem:
         ----------
         date : datetime.date
             the date from which to compute the target date
-        side : 'left', 'right'
+        side : {"left", "right"}, optional
             whether to resolve to the most recent (left) or the first date after (right)
             the given date
+
+        Raises
+        ------
+        ValueError
+            if side is not recognised and the date does not fall on the diem
 
         Examples
         --------
@@ -360,12 +384,17 @@ class diem:
 
         Parameters
         ----------
-        month : 1..12
-            the month
-        day : 1..31
-            the day
-        fold : 'back', 'forward'
+        month : int, optional
+            the month (1 to 12)
+        day : int, optional
+            the day (1 to 31)
+        fold : {"back", "forward"}, optional
             how to treat 29 Feb
+
+        Raises
+        ------
+        ValueError
+            if a new value is out of range
         """
         return diem(
             self.month if month is None else month,
