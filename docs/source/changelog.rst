@@ -11,6 +11,10 @@ New features
 
 Breaking changes
 
+- :code:`Calendar.create` follows the pandas codes for intraday frequencies:
+  :code:`"h"` (hourly), :code:`"min"` (minutely) and :code:`"s"` (secondly) replace
+  :code:`"H"`, :code:`"MIN"` and :code:`"S"`, which now raise a :code:`ValueError`.
+  :code:`"H"` means semester everywhere else
 - an integer weekday outside :code:`0` to :code:`6` raises a :code:`ValueError`.
   Previously it was accepted, and :code:`last` could return the :code:`asof` date
   itself
