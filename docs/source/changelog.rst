@@ -10,6 +10,11 @@ Breaking changes
   :code:`floor(date, "W-XXX")`, raises a :code:`ValueError` instead of a
   :code:`KeyError`
 
+Changes
+
+- :code:`Calendar` and :code:`Collection` have a readable :code:`repr`, such as
+  :code:`<Calendar: 366 dates from 2020-01-01 to 2020-12-31>`
+
 Version 0.2.0 (30 December 2026)
 ----------------------------------
 Breaking changes

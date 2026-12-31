@@ -149,7 +149,7 @@ class Calendar:
         ... ]
 
         >>> dtwo.Calendar(holidays)
-        <doubledate.calendar.Calendar object at 0x7fd0fa4cfa60>
+        <Calendar: 7 dates from 2022-01-17 to 2022-12-26>
 
     Calendars can be sliced by position or by date (both dates included), and
     combined: :code:`+` adds a date or an iterable of dates.
@@ -193,6 +193,16 @@ class Calendar:
         self.__slices__: collections.OrderedDict[
             tuple[datetime.date, datetime.date], Calendar
         ] = collections.OrderedDict()
+
+    def __repr__(self) -> str:
+        """
+        Returns repr(self): the number of dates, and the first and last ones.
+        """
+        if not self.__dates__:
+            return "<Calendar: empty>"
+        if len(self) == 1:
+            return f"<Calendar: 1 date, {self[0]}>"
+        return f"<Calendar: {len(self)} dates from {self[0]} to {self[-1]}>"
 
     def __hash__(self) -> int:
         """
@@ -268,7 +278,7 @@ class Calendar:
             ...     starting=dtwo.date(2023, 1, 1),
             ...     ending=dtwo.date(2023, 12, 31)
             ... )
-            <doubledate.calendar.Calendar object at 0x17045b0f430>
+            <Calendar: 365 dates from 2023-01-01 00:00:00 to 2023-12-31 00:00:00>
 
             # the first day each month in 2018-2023
             >>> dtwo.Calendar.create(
@@ -276,7 +286,7 @@ class Calendar:
             ...     starting=dtwo.date(2018, 1, 1),
             ...     ending=dtwo.date(2023, 12, 31)
             ... )
-            <doubledate.calendar.Calendar object at 0x17045b0f430>
+            <Calendar: 72 dates from 2018-01-01 00:00:00 to 2023-12-01 00:00:00>
 
             # the first Monday each month in 2018-2023
             >>> dtwo.Calendar.create(
@@ -286,7 +296,7 @@ class Calendar:
             ...     byweekday=dtwo.MON,
             ...     bysetpos=1,
             ... )
-            <doubledate.calendar.Calendar object at 0x17045b0f430>
+            <Calendar: 72 dates from 2018-01-01 00:00:00 to 2023-12-04 00:00:00>
 
         See Also
         --------
@@ -832,7 +842,7 @@ class Calendar:
             ... )
 
             >>> this.join(that)
-            <doubledate.calendar.Calendar object at 0x17045b0e830>
+            <Calendar: 4 dates from 2023-01-01 to 2023-03-15>
 
             >>> this.join(that).dates
             [datetime.date(2023, 1, 1), datetime.date(2023, 2, 1),
@@ -1350,13 +1360,13 @@ class Calendar:
 
         >>> calendar = Calendar(dates)
         >>> calendar.groupby("M")
-        <doubledate.calendar.Collection object at 0x7fd0fa52c2e0>
+        <Collection: 12 calendars>
 
         Group dates in half months
 
         >>> calendar = Calendar(dates)
         >>> calendar.groupby(lambda date: (date.year, date.month, date.day < 15))
-        <doubledate.calendar.Collection object at 0x7fd0fa52c2e0>
+        <Collection: 24 calendars>
 
         See Also
         --------
@@ -1483,12 +1493,12 @@ class Calendar:
         >>> from doubledate import BD
         >>> calendar = Calendar(dates)
         >>> calendar.split(BD(10, "M", base=1))
-        <doubledate.calendar.Collection object at 0x7fd0fa52c2e0>
+        <Collection: 12 calendars>
 
         Split the calendar on the penultimate day each quarter
 
         >>> calendar.split(BD(-2, "Q"))
-        <doubledate.calendar.Collection object at 0x7fd0fa52c2e0>
+        <Collection: 4 calendars>
 
         See Also
         --------
@@ -2259,13 +2269,13 @@ class Collection:
 
         >>> calendar = dtwo.Calendar(holidays).inverse().weekdays()
         >>> calendar
-        <doubledate.calendar.Calendar object at 0x...>
+        <Calendar: 241 dates from 2022-01-18 to 2022-12-23>
 
         >>> calendar.resample("M") #split the calendar by month
-        <doubledate.calendar.Collection object at 0x...>
+        <Collection: 12 calendars>
 
         >>> calendar.resample("M").nth(10, base=1) #get the 10th business day each month
-        <doubledate.calendar.Calendar object at 0x...>
+        <Calendar: 12 dates from 2022-01-31 to 2022-12-14>
 
     See Also
     --------
@@ -2412,6 +2422,13 @@ class Collection:
         return self.apply(
             lambda period: period[index - base], onerror=onerror
         ).combine()
+
+    def __repr__(self) -> str:
+        """
+        Returns repr(self): the number of calendars.
+        """
+        noun = "calendar" if len(self) == 1 else "calendars"
+        return f"<Collection: {len(self)} {noun}>"
 
     @overload
     def __getitem__(self, value: int) -> Calendar: ...

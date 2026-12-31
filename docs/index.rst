@@ -19,11 +19,11 @@ Using doubledate is also easy: simply wrap a list of dates in a :code:`doubledat
 ::
 
     >>> import doubledate as dtwo
-    
-    >>> dates = [...] # list of dates
+
+    >>> dates = [dtwo.date(2024, 1, 2), dtwo.date(2024, 1, 3), dtwo.date(2024, 1, 4)]
     >>> calendar = dtwo.Calendar(dates)
     >>> calendar
-    <doubledate.calendar.Calendar object at 0x17...>
+    <Calendar: 3 dates from 2024-01-02 to 2024-01-04>
 
 More realistically:
 
@@ -58,17 +58,17 @@ More realistically:
 
     # first business day each month
     >>> calendar.resample("M").first()
-    <doubledate.calendar.Calendar object at 0x17...>
+    <Calendar: 12 dates from 2024-01-02 to 2024-12-02>
 
     # last business day each week ending on Wednesday
     >>> calendar.resample("W-WED").nth(-1)
-    <doubledate.calendar.Calendar object at 0x17...>
+    <Calendar: 53 dates from 2024-01-03 to 2024-12-31>
 
     # first or last business day depending on month
     >>> calendar.resample("M").apply(
     ...    lambda month: month[0] if month.start.month < 7 else month[-1]
     ... ).combine()
-    <doubledate.calendar.Calendar object at 0x17...>
+    <Calendar: 12 dates from 2024-01-02 to 2024-12-31>
 
     # most recent date as of given date (2 Sep 2024 is Labor Day)
     >>> calendar.asof(datetime.date(2024, 9, 2), side="left")
