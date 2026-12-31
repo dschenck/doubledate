@@ -22,6 +22,32 @@ _YEAR_FIRST = re.compile(
 )
 
 
+class UnknownWeekdayError(ValueError, KeyError):
+    """
+    Raised for an unrecognised weekday name.
+
+    It is a ValueError, and also a KeyError, which was raised up to version 0.2.0.
+    """
+
+    def __str__(self) -> str:
+        return Exception.__str__(self)  # KeyError would quote the message
+
+
+def _weekday_number(weekday: Weekday) -> int:
+    """
+    Returns the weekday as an integer (Monday is 0).
+    """
+    if not isinstance(weekday, str):
+        return weekday
+    try:
+        return constants.WEEKDAYS[weekday]
+    except KeyError:
+        raise UnknownWeekdayError(
+            f"expected weekday to be one of {', '.join(constants.WEEKDAYS)}, "
+            f"received {weekday}"
+        ) from None
+
+
 def today() -> datetime.date:
     """
     Returns today's date as a :code:`datetime.date` object.
@@ -217,7 +243,7 @@ def sow(date: D, offset: int = 0, weekday: Weekday = "MON") -> D:
 
     Raises
     ------
-    KeyError
+    ValueError
         if the weekday is not a recognised name
 
     Examples
@@ -243,8 +269,7 @@ def sow(date: D, offset: int = 0, weekday: Weekday = "MON") -> D:
     sot : compute start of trimester
     soy : compute start of year
     """
-    if isinstance(weekday, str):
-        weekday = constants.WEEKDAYS[weekday]
+    weekday = _weekday_number(weekday)
     return date + datetime.timedelta(offset * 7 - ((date.weekday() - weekday) % 7))
 
 
@@ -269,7 +294,7 @@ def next(weekday: Weekday, *, asof: datetime.date | None = None) -> datetime.dat
 
     Raises
     ------
-    KeyError
+    ValueError
         if the weekday is not a recognised name
 
     Examples
@@ -314,7 +339,7 @@ def eow(date: D, offset: int = 0, weekday: Weekday = "SUN") -> D:
 
     Raises
     ------
-    KeyError
+    ValueError
         if the weekday is not a recognised name
 
     Examples
@@ -336,8 +361,7 @@ def eow(date: D, offset: int = 0, weekday: Weekday = "SUN") -> D:
     --------
     sow : compute start of week
     """
-    if isinstance(weekday, str):
-        weekday = constants.WEEKDAYS[weekday]
+    weekday = _weekday_number(weekday)
     return date + datetime.timedelta((weekday - date.weekday()) % 7 + offset * 7)
 
 
@@ -360,7 +384,7 @@ def last(weekday: Weekday, *, asof: datetime.date | None = None) -> datetime.dat
 
     Raises
     ------
-    KeyError
+    ValueError
         if the weekday is not a recognised name
 
     Examples
@@ -377,8 +401,7 @@ def last(weekday: Weekday, *, asof: datetime.date | None = None) -> datetime.dat
     if asof is None:
         asof = today()
 
-    if isinstance(weekday, str):
-        weekday = constants.WEEKDAYS[weekday]
+    weekday = _weekday_number(weekday)
 
     if weekday == asof.weekday():
         return asof - datetime.timedelta(days=7)
@@ -733,9 +756,7 @@ def floor(date: D, frequency: str) -> D:
     Raises
     ------
     ValueError
-        if the frequency is not recognised
-    KeyError
-        if the weekday of a weekly frequency is not recognised
+        if the frequency, or the weekday of a weekly frequency, is not recognised
 
     Examples
     --------
@@ -778,9 +799,7 @@ def ceil(date: D, frequency: str) -> D:
     Raises
     ------
     ValueError
-        if the frequency is not recognised
-    KeyError
-        if the weekday of a weekly frequency is not recognised
+        if the frequency, or the weekday of a weekly frequency, is not recognised
 
     Examples
     --------
