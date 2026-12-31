@@ -655,3 +655,18 @@ def test_parse_fuzzy_reads_year_first_dates_within_text(dayfirst):
 def test_unknown_weekday(call):
     with pytest.raises(ValueError, match="expected weekday to be one of"):
         call(dtwo.date(2020, 1, 15))
+
+
+@pytest.mark.parametrize("weekday", [-1, 7, 9])
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda date, weekday: dtwo.sow(date, weekday=weekday),
+        lambda date, weekday: dtwo.eow(date, weekday=weekday),
+        lambda date, weekday: dtwo.next(weekday, asof=date),
+        lambda date, weekday: dtwo.last(weekday, asof=date),
+    ],
+)
+def test_weekday_out_of_range(call, weekday):
+    with pytest.raises(ValueError, match="between 0"):
+        call(dtwo.date(2020, 1, 15), weekday)

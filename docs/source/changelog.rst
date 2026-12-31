@@ -6,6 +6,9 @@ Unreleased
 ----------------------------------
 Breaking changes
 
+- an integer weekday outside :code:`0` to :code:`6` raises a :code:`ValueError`.
+  Previously it was accepted, and :code:`last` could return the :code:`asof` date
+  itself
 - an unrecognised weekday name, as in :code:`sow(date, weekday="X")` or
   :code:`floor(date, "W-XXX")`, raises a :code:`ValueError` instead of a
   :code:`KeyError`
