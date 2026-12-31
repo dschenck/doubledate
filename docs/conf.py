@@ -75,6 +75,3 @@ html_static_path = ["_static"]
 
 # https://github.com/readthedocs/readthedocs.org/issues/2569
 master_doc = "index"
-
-# render `text` in single backticks as code
-default_role = "code"

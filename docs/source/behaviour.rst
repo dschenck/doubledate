@@ -20,14 +20,14 @@ numeric dates as day first:
     >>> dtwo.parse("04/03/2020")
     datetime.date(2020, 3, 4)
 
-With two-digit years, `"10-11-12"` is read as year, day, month:
+With two-digit years, :code:`"10-11-12"` is read as year, day, month:
 
 ::
 
     >>> dtwo.parse("10-11-12")
     datetime.date(2010, 12, 11)
 
-Strings containing other text are rejected. Pass `fuzzy=True` to ignore the
+Strings containing other text are rejected. Pass :code:`fuzzy=True` to ignore the
 text around a date:
 
 ::
@@ -41,7 +41,7 @@ day of May of the current year.
 Weekly frequencies
 ------------------
 
-The meaning of `"W-THU"` depends on the function. When grouping or
+The meaning of :code:`"W-THU"` depends on the function. When grouping or
 resampling a calendar, weeks *end* on Thursday:
 
 ::

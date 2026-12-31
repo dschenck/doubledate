@@ -10,25 +10,25 @@ security vulnerability, do not open an issue: follow the
 Setup
 -----
 
-With `uv <https://docs.astral.sh/uv/>`_, this creates a ``.venv`` with doubledate
-(editable) and the development tools pinned in ``uv.lock``:
+With `uv <https://docs.astral.sh/uv/>`_, this creates a :code:`.venv` with doubledate
+(editable) and the development tools pinned in :code:`uv.lock`:
 
 ::
 
     $ uv sync
 
-With pip (25.1 or later), install the ``dev`` dependency group instead:
+With pip (25.1 or later), install the :code:`dev` dependency group instead:
 
 ::
 
     $ python -m pip install -e . --group dev
 
 The commands below assume the environment is active; with uv, you can also prefix
-them with ``uv run``.
+them with :code:`uv run`.
 
 Please run the checks below before opening a pull request: continuous integration
-runs them all. Tool versions are pinned (in ``pyproject.toml``, and in
-``docs/requirements.txt`` for the documentation), so that a new release cannot break
+runs them all. Tool versions are pinned (in :code:`pyproject.toml`, and in
+:code:`docs/requirements.txt` for the documentation), so that a new release cannot break
 unrelated pull requests. To upgrade a tool, change its pin and fix what it reports in
 the same pull request.
 
@@ -41,8 +41,8 @@ Tests
     $ coverage report
 
 New behaviour needs tests, and so does a bug fix. Every line and branch must be covered. The examples in the docstrings and in the
-documentation run as tests (``tests/test_docs.py``). Name a test file after the
-module it tests, for example ``tests/test_utils.py``.
+documentation run as tests (:code:`tests/test_docs.py`). Name a test file after the
+module it tests, for example :code:`tests/test_utils.py`.
 
 Formatting, linting and typing
 ------------------------------
@@ -60,14 +60,16 @@ Code
 
 - The package supports Python 3.11 to 3.15: do not use syntax or standard library
   features newer than 3.11.
-- The only runtime dependencies are ``python-dateutil`` and ``sortedcontainers``.
+- The only runtime dependencies are :code:`python-dateutil` and :code:`sortedcontainers`.
   Please discuss a new one in an issue first.
 
 Docstrings
 ----------
 
-Docstrings follow the NumPy convention (``Parameters``, ``Returns``, ``Examples``,
+Docstrings follow the NumPy convention (:code:`Parameters`, :code:`Returns`, :code:`Examples`,
 underlined with dashes), with no blank line between parameter entries.
+Write constants and other inline code with the :code:`:code:` role, not backticks alone,
+for example :code:`"MON"` or :code:`None`.
 
 Documentation
 -------------
@@ -82,7 +84,7 @@ The documentation is built with Python 3.13, and warnings fail the build.
 Changes
 -------
 
-Describe any change users can notice in ``docs/source/changelog.rst``, under
+Describe any change users can notice in :code:`docs/source/changelog.rst`, under
 "Unreleased". Documentation, test and tooling changes do not need an entry.
 
 Releasing
@@ -90,10 +92,10 @@ Releasing
 
 For maintainers.
 
-1. In a pull request, bump ``__version__`` in ``doubledate/__init__.py`` and turn the
+1. In a pull request, bump :code:`__version__` in :code:`doubledate/__init__.py` and turn the
    "Unreleased" section of the changelog into a dated section for that version. While the version is below 1.0, new functionality
    and breaking changes bump the minor version, and fixes bump the patch version.
-2. Once it is merged, publish a GitHub release with the tag ``vX.Y.Z`` and the title
-   ``Version X.Y.Z``, using the changelog entries as notes. The publishing workflow builds, tests and uploads the package
+2. Once it is merged, publish a GitHub release with the tag :code:`vX.Y.Z` and the title
+   :code:`Version X.Y.Z`, using the changelog entries as notes. The publishing workflow builds, tests and uploads the package
    to PyPI through trusted publishing.
 3. Check that the workflow succeeded and that PyPI shows both the wheel and the sdist.
