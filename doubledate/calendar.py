@@ -27,8 +27,8 @@ class BD:
     ----------
     index : int
         day of the frequency
-    frequency : {"M", "D", "W", "Q", "H", "Y"}, optional
-        one of 'D','W','M','Q','H' or 'Y'
+    frequency : {``"M"``, ``"D"``, ``"W"``, ``"Q"``, ``"H"``, ``"Y"``}, optional
+        one of ``"D"``,``"W"``,``"M"``,``"Q"``,``"H"`` or ``"Y"``
     base : {0, 1}, optional
         whether to consider the index 1-based or 0-based
     """
@@ -55,19 +55,19 @@ class BD:
         Returns a new Calendar containing only the nth business day each frequency.
 
         Allowed values for the onerror parameter:
-            - 'skip' (default, or 'drop') to skip periods where the nth business day is not defined
-            - 'first' to fall back to the first date in the period when the nth
+            - ``"skip"`` (default, or ``"drop"``) to skip periods where the nth business day is not defined
+            - ``"first"`` to fall back to the first date in the period when the nth
               business day is not defined
-            - 'last' to fall back to the last date in the period when the nth
+            - ``"last"`` to fall back to the last date in the period when the nth
               business day is not defined
-            - 'raise' to raise an error if the nth business day is not defined
+            - ``"raise"`` to raise an error if the nth business day is not defined
             - a callable, which receives the period's calendar and returns a date
 
         Parameters
         ----------
         calendar : Calendar
             the calendar from which to compute the nth business day
-        onerror : {"raise", "skip", "drop", "first", "last"} or callable, optional
+        onerror : {``"raise"``, ``"skip"``, ``"drop"``, ``"first"``, ``"last"``} or callable, optional
             handling policy for periods the nth business day is not defined
 
         Returns
@@ -78,7 +78,7 @@ class BD:
         Raises
         ------
         IndexError
-            if ``onerror`` is "raise" and a period has no such business day
+            if ``onerror`` is ``"raise"`` and a period has no such business day
         ValueError
             if ``onerror`` is not recognised and a period has no such business day
         """
@@ -198,20 +198,20 @@ class Calendar:
         freq : str, int
             The calendar frequency; one of:
 
-            - :code:`Y`   for yearly
-            - :code:`M`   for monthly
-            - :code:`W`   for weekly (or any weekday variant, e.g. :code:`W-MON`)
-            - :code:`D`   for daily
-            - :code:`B`   for daily except for Saturday and Sunday
-            - :code:`H`   for hourly
-            - :code:`MIN` for minutely
-            - :code:`S`   for secondly
+            - ``Y``   for yearly
+            - ``M``   for monthly
+            - ``W``   for weekly (or any weekday variant, e.g. ``W-MON``)
+            - ``D``   for daily
+            - ``B``   for daily except for Saturday and Sunday
+            - ``H``   for hourly
+            - ``MIN`` for minutely
+            - ``S``   for secondly
 
             or any :code:`dateutil.rrule` constant (e.g. :code:`dateutil.rrule.MONTHLY`)
 
             .. warning::
 
-                Here :code:`"H"` (and so the constant :code:`dtwo.H`) means **hourly**.
+                Here ``"H"`` (and so the constant ``dtwo.H``) means **hourly**.
                 Elsewhere in doubledate it means semester (half year).
         starting : datetime
             The starting date in the calendar.
@@ -223,9 +223,9 @@ class Calendar:
             A recurrence rule.
             If given a :code:`str`, this will be evaluated as a
             :code:`dateutil.rrule.rrulestr` with the :code:`dtstart`
-        dtype : None, type
+        dtype : ``None``, type
             The datetime type (e.g. :code:`pd.Timestamp`).
-            If None is provided, defaults to :code:`datetime.datetime`, which
+            If ``None`` is provided, defaults to :code:`datetime.datetime`, which
             is the default of the :code:`dateutil.rrule` library.
         **kwargs : dict
             additional arguments to pass to :code:`dateutil.rrule.rrule`
@@ -516,12 +516,12 @@ class Calendar:
 
     def __contains__(self, date: object) -> bool:
         """
-        Returns True if the date is in the calendar.
+        Returns ``True`` if the date is in the calendar.
 
         Returns
         -------
         bool
-            True if date is in the calendar
+            ``True`` if date is in the calendar
         """
         return date in self.__dates__
 
@@ -638,7 +638,7 @@ class Calendar:
 
     def __eq__(self, other: object) -> bool:
         """
-        Returns True if all dates are in other, and all dates of other are in self.
+        Returns ``True`` if all dates are in other, and all dates of other are in self.
 
         Parameters
         ----------
@@ -944,23 +944,23 @@ class Calendar:
         Returns a :code:`datemap` mapping dates to their index in the given frequency.
 
         The frequency can be one of:
-            - :code:`W` for day of week (assumes week starts on Monday)
-            - :code:`W-MON` for day of week (assumes week starts on Monday)
-            - :code:`W-TUE` for day of week (assumes week starts on Tuesday)
-            - :code:`W-WED` for day of week (assumes week starts on Wednesday)
-            - :code:`W-THU` for day of week (assumes week starts on Thursday)
-            - :code:`W-FRI` for day of week (assumes week starts on Friday)
-            - :code:`W-SAT` for day of week (assumes week starts on Saturday)
-            - :code:`W-SUN` for day of week (assumes week starts on Sunday)
-            - :code:`M` for day of month
-            - :code:`Q` for day of quarter
-            - :code:`T` for day of trimester
-            - :code:`H` for day of semester (half year)
-            - :code:`Y` for day of year
+            - ``W`` for day of week (assumes week starts on Monday)
+            - ``W-MON`` for day of week (assumes week starts on Monday)
+            - ``W-TUE`` for day of week (assumes week starts on Tuesday)
+            - ``W-WED`` for day of week (assumes week starts on Wednesday)
+            - ``W-THU`` for day of week (assumes week starts on Thursday)
+            - ``W-FRI`` for day of week (assumes week starts on Friday)
+            - ``W-SAT`` for day of week (assumes week starts on Saturday)
+            - ``W-SUN`` for day of week (assumes week starts on Sunday)
+            - ``M`` for day of month
+            - ``Q`` for day of quarter
+            - ``T`` for day of trimester
+            - ``H`` for day of semester (half year)
+            - ``Y`` for day of year
 
         Parameters
         ----------
-        frequency : {"Y", "H", "T", "Q", "M", "W", "W-MON", "W-TUE", "W-WED", "W-THU", "W-FRI", "W-SAT", "W-SUN"}
+        frequency : {``"Y"``, ``"H"``, ``"T"``, ``"Q"``, ``"M"``, ``"W"``, ``"W-MON"``, ``"W-TUE"``, ``"W-WED"``, ``"W-THU"``, ``"W-FRI"``, ``"W-SAT"``, ``"W-SUN"``}
             the frequency
         base : {1, 0}, optional
             the index of the first day each frequency
@@ -1002,7 +1002,7 @@ class Calendar:
 
         Parameters
         ----------
-        frequency : {"YS", "HS", "TS", "QS", "MS", "WS"}
+        frequency : {``"YS"``, ``"HS"``, ``"TS"``, ``"QS"``, ``"MS"``, ``"WS"``}
             the period at whose start the count is zero: year, semester,
             trimester, quarter, month or week
 
@@ -1028,7 +1028,7 @@ class Calendar:
 
         Parameters
         ----------
-        frequency : {"YE", "HE", "TE", "QE", "ME", "WE"}
+        frequency : {``"YE"``, ``"HE"``, ``"TE"``, ``"QE"``, ``"ME"``, ``"WE"``}
             the period at whose end the count is zero: year, semester,
             trimester, quarter, month or week
 
@@ -1059,9 +1059,9 @@ class Calendar:
             the left-bound of the calendar
         that : datetime.date
             the right-bound of the calendar
-        bounds : {"left", "both", "right"} or None, optional
+        bounds : {``"left"``, ``"both"``, ``"right"``} or ``None``, optional
             which of the two dates to count if in the calendar: the earlier one
-            ("left"), the later one ("right"), both, or neither (None)
+            (``"left"``), the later one (``"right"``), both, or neither (``None``)
 
         Returns
         --------
@@ -1169,13 +1169,13 @@ class Calendar:
             - iterable - one key per date of the calendar
 
         Frequency criteria include:
-            - :code:`W`: group by week number each year (same as :code:`W-SUN`)
-            - :code:`W-MON`: to :code:`W-SUN` group week ending on a particular weekday
-            - :code:`M`: group by month each year
-            - :code:`Q`: group by quarter each year
-            - :code:`T`: group by trimester each year
-            - :code:`H`: group by semester each year
-            - :code:`Y`: group by year
+            - ``W``: group by week number each year (same as ``W-SUN``)
+            - ``W-MON``: to ``W-SUN`` group week ending on a particular weekday
+            - ``M``: group by month each year
+            - ``Q``: group by quarter each year
+            - ``T``: group by trimester each year
+            - ``H``: group by semester each year
+            - ``Y``: group by year
 
         Parameters
         ----------
@@ -1289,12 +1289,12 @@ class Calendar:
         ----------
         on : BD
             the business day on which to split
-        side : {"left", "right"}, optional
+        side : {``"left"``, ``"right"``}, optional
             whether to start or end each period on the split
         starting : BD
-            the business day on which to split (with side :code:`left`)
+            the business day on which to split (with side ``"left"``)
         ending : BD
-            the business day on which to split (with side :code:`right`)
+            the business day on which to split (with side ``"right"``)
 
         Returns
         -------
@@ -1520,7 +1520,7 @@ class Calendar:
         ----------
         date : datetime.date
             the lookup date
-        side : {"left", "right"}, optional
+        side : {``"left"``, ``"right"``}, optional
             direction to search if date is not in calendar
         default : optional
             default value if the given date is strictly before (after)
@@ -1600,10 +1600,10 @@ class Calendar:
         ------------
         other : iterable
             other calendar
-        fallback : {"drop", "previous", "ffill", "last", "next", "bfill", "following"}, optional
-            what to do with a date which is not in other: "drop" it (default), or replace
-            it with the previous ("previous", "ffill" or "last") or following ("next",
-            "bfill" or "following") date in other
+        fallback : {``"drop"``, ``"previous"``, ``"ffill"``, ``"last"``, ``"next"``, ``"bfill"``, ``"following"``}, optional
+            what to do with a date which is not in other: ``"drop"`` it (default), or replace
+            it with the previous (``"previous"``, ``"ffill"`` or ``"last"``) or following (``"next"``,
+            ``"bfill"`` or ``"following"``) date in other
 
         Returns
         -------
@@ -2013,15 +2013,15 @@ class Collection:
         Returns a calendar with the first date each period in the collection.
 
         Allowed values for the onerror parameter:
-            - 'skip' to skip empty calendars
-            - 'raise' (default) to raise an error
-            - 'drop', same as 'skip'
-            - 'first' or 'last' to fall back to the period's first or last date
+            - ``"skip"`` to skip empty calendars
+            - ``"raise"`` (default) to raise an error
+            - ``"drop"``, same as ``"skip"``
+            - ``"first"`` or ``"last"`` to fall back to the period's first or last date
             - a callable, which receives the period's calendar and returns a date
 
         Parameters
         ----------
-        onerror : {"raise", "skip", "drop", "first", "last"} or callable, optional
+        onerror : {``"raise"``, ``"skip"``, ``"drop"``, ``"first"``, ``"last"``} or callable, optional
             handling policy for empty calendars
 
         Returns
@@ -2031,7 +2031,7 @@ class Collection:
         Raises
         ------
         IndexError
-            if ``onerror`` is "raise" (default) and a period has no such date
+            if ``onerror`` is ``"raise"`` (default) and a period has no such date
         """
         return self.apply(lambda period: period[0], onerror=onerror).combine()
 
@@ -2040,15 +2040,15 @@ class Collection:
         Returns a calendar with the last date each period in the collection.
 
         Allowed values for the onerror parameter:
-            - 'skip' to skip empty calendars
-            - 'raise' (default) to raise an error
-            - 'drop', same as 'skip'
-            - 'first' or 'last' to fall back to the period's first or last date
+            - ``"skip"`` to skip empty calendars
+            - ``"raise"`` (default) to raise an error
+            - ``"drop"``, same as ``"skip"``
+            - ``"first"`` or ``"last"`` to fall back to the period's first or last date
             - a callable, which receives the period's calendar and returns a date
 
         Parameters
         ----------
-        onerror : {"raise", "skip", "drop", "first", "last"} or callable, optional
+        onerror : {``"raise"``, ``"skip"``, ``"drop"``, ``"first"``, ``"last"``} or callable, optional
             handling policy for empty calendars
 
         Returns
@@ -2058,7 +2058,7 @@ class Collection:
         Raises
         ------
         IndexError
-            if ``onerror`` is "raise" (default) and a period has no such date
+            if ``onerror`` is ``"raise"`` (default) and a period has no such date
         """
         return self.apply(lambda period: period[-1], onerror=onerror).combine()
 
@@ -2073,13 +2073,13 @@ class Collection:
         Returns a calendar with the nth date each period from the collection.
 
         Allowed values for the onerror parameter:
-            - 'skip' to skip periods where the nth business day is not defined
-            - 'first' to fall back to the first date in the period when the nth
+            - ``"skip"`` to skip periods where the nth business day is not defined
+            - ``"first"`` to fall back to the first date in the period when the nth
               business day is not defined
-            - 'last' to fall back to the last date in the period when the nth
+            - ``"last"`` to fall back to the last date in the period when the nth
               business day is not defined
-            - 'raise' (default) to raise an error if the nth business day is not defined
-            - 'drop', same as 'skip'
+            - ``"raise"`` (default) to raise an error if the nth business day is not defined
+            - ``"drop"``, same as ``"skip"``
             - a callable, which receives the period's calendar and returns a date
 
         Parameters
@@ -2088,7 +2088,7 @@ class Collection:
             the index or range of indices
         base : {0, 1}, optional
             whether indices are 0 or 1 based
-        onerror : {"raise", "skip", "drop", "first", "last"} or callable, optional
+        onerror : {``"raise"``, ``"skip"``, ``"drop"``, ``"first"``, ``"last"``} or callable, optional
             handling policy for periods the nth business day is not defined
 
         Returns
@@ -2098,7 +2098,7 @@ class Collection:
         Raises
         ------
         IndexError
-            if ``onerror`` is "raise" (default) and a period has no such date
+            if ``onerror`` is ``"raise"`` (default) and a period has no such date
         """
         if isinstance(index, slice):
             if isinstance(index.start, numbers.Integral):
@@ -2165,7 +2165,7 @@ class Collection:
 
     def __contains__(self, value: object) -> bool:
         """
-        Returns True if one of the calendars contains the given date.
+        Returns ``True`` if one of the calendars contains the given date.
 
         Returns
         -------
@@ -2195,9 +2195,9 @@ class Collection:
         func : callable
             function receiving each calendar and returning a date, a list of dates
             or a Calendar
-        onerror : {"raise", "skip", "drop", "first", "last"} or callable, optional
-            handling policy when :code:`func` raises: 'raise' (default), 'skip'
-            (or 'drop'), 'first', 'last', or a callable receiving the calendar and
+        onerror : {``"raise"``, ``"skip"``, ``"drop"``, ``"first"``, ``"last"``} or callable, optional
+            handling policy when :code:`func` raises: ``"raise"`` (default), ``"skip"``
+            (or ``"drop"``), ``"first"``, ``"last"``, or a callable receiving the calendar and
             returning a date
 
         Returns

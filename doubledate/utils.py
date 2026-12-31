@@ -222,8 +222,8 @@ def sow(date: D, offset: int = 0, weekday: Weekday = "MON") -> D:
     offset : int, optional
         the number of weeks from which to offset the most recent start
         of the week (default is 0)
-    weekday : {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"} or int, optional
-        the weekday which defines the start of the week (default is :code:`"MON"`)
+    weekday : {``"MON"``, ``"TUE"``, ``"WED"``, ``"THU"``, ``"FRI"``, ``"SAT"``, ``"SUN"``} or int, optional
+        the weekday which defines the start of the week (default is ``"MON"``)
 
     Returns
     -------
@@ -271,7 +271,7 @@ def next(weekday: Weekday, *, asof: datetime.date | None = None) -> datetime.dat
 
     Parameters
     ----------
-    weekday : {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"} or int
+    weekday : {``"MON"``, ``"TUE"``, ``"WED"``, ``"THU"``, ``"FRI"``, ``"SAT"``, ``"SUN"``} or int
         the target weekday
     asof : datetime.date, optional
         the date from which to determine the next date (default is :code:`today`)
@@ -317,8 +317,8 @@ def eow(date: D, offset: int = 0, weekday: Weekday = "SUN") -> D:
     offset : int, optional
         the number of weeks from which to offset the most recent end
         of the week (default is 0)
-    weekday : {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"} or int, optional
-        the weekday which defines the end of the week (default is :code:`"SUN"`)
+    weekday : {``"MON"``, ``"TUE"``, ``"WED"``, ``"THU"``, ``"FRI"``, ``"SAT"``, ``"SUN"``} or int, optional
+        the weekday which defines the end of the week (default is ``"SUN"``)
 
     Returns
     -------
@@ -361,7 +361,7 @@ def last(weekday: Weekday, *, asof: datetime.date | None = None) -> datetime.dat
 
     Parameters
     ----------
-    weekday : {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"} or int
+    weekday : {``"MON"``, ``"TUE"``, ``"WED"``, ``"THU"``, ``"FRI"``, ``"SAT"``, ``"SUN"``} or int
         the target weekday
     asof : datetime.date, optional
         the date from which to determine the last date (default is :code:`today`)
@@ -738,8 +738,8 @@ def floor(date: D, frequency: str) -> D:
     ----------
     date : datetime-like
         the date
-    frequency : {"Y", "H", "T", "Q", "M", "W", "W-MON", "W-TUE", "W-WED", "W-THU", "W-FRI", "W-SAT", "W-SUN"}
-        one of Y, H, T, Q, M, W or W-MON...W-SUN for, respectively, year, semester,
+    frequency : {``"Y"``, ``"H"``, ``"T"``, ``"Q"``, ``"M"``, ``"W"``, ``"W-MON"``, ``"W-TUE"``, ``"W-WED"``, ``"W-THU"``, ``"W-FRI"``, ``"W-SAT"``, ``"W-SUN"``}
+        one of ``Y``, ``H``, ``T``, ``Q``, ``M``, ``W`` or ``W-MON``...``W-SUN`` for, respectively, year, semester,
         trimester, quarter, month, week (or specific weekday)
 
     Raises
@@ -781,8 +781,8 @@ def ceil(date: D, frequency: str) -> D:
     ----------
     date : datetime-like
         the date to offset
-    frequency : {"Y", "H", "T", "Q", "M", "W", "W-MON", "W-TUE", "W-WED", "W-THU", "W-FRI", "W-SAT", "W-SUN"}
-        one of Y, H, T, Q, M, W or W-MON...W-SUN for, respectively, year, semester,
+    frequency : {``"Y"``, ``"H"``, ``"T"``, ``"Q"``, ``"M"``, ``"W"``, ``"W-MON"``, ``"W-TUE"``, ``"W-WED"``, ``"W-THU"``, ``"W-FRI"``, ``"W-SAT"``, ``"W-SUN"``}
+        one of ``Y``, ``H``, ``T``, ``Q``, ``M``, ``W`` or ``W-MON``...``W-SUN`` for, respectively, year, semester,
         trimester, quarter, month, week (or specific weekday)
 
     Raises
@@ -870,8 +870,8 @@ def parse(
     date : str, datetime.date
         the value to parse
     dayfirst, yearfirst, fuzzy : bool, optional
-        passed through to :code:`dateutil.parser.parse`. ``fuzzy`` defaults to False;
-        ``dayfirst`` (default True)
+        passed through to :code:`dateutil.parser.parse`. ``fuzzy`` defaults to ``False``;
+        ``dayfirst`` (default ``True``)
         is ignored for dates written year first
 
     Returns
@@ -923,7 +923,7 @@ def offset(
     years : int, optional
         to offset the reference date by *n* years. See notes below
         if the reference date is 29 February
-    to : {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN", "EOM", "EOQ", "EOS", "EOY"}, optional
+    to : {``"MON"``, ``"TUE"``, ``"WED"``, ``"THU"``, ``"FRI"``, ``"SAT"``, ``"SUN"``, ``"EOM"``, ``"EOQ"``, ``"EOS"``, ``"EOY"``}, optional
         the next given weekday (the date itself if it already falls on it), or the
         end of the month, quarter, semester or year
     handle : int, function, optional
@@ -1111,7 +1111,7 @@ def _period_end(date: datetime.date, frequency: str) -> datetime.date:
     """
     Returns the last day of the period containing the date, as counted by dayof.
 
-    Unlike ceil, "W-THU" means a week *starting* on Thursday.
+    Unlike ceil, ``"W-THU"`` means a week *starting* on Thursday.
     """
     if frequency.startswith("W-"):
         return _calendar_day(floor(date, frequency)) + datetime.timedelta(days=6)
@@ -1219,8 +1219,8 @@ def dayof(
 
     Parameters
     ----------
-    frequency : {"Y", "H", "T", "Q", "M", "W", "W-MON", "W-TUE", "W-WED", "W-THU", "W-FRI", "W-SAT", "W-SUN"}
-        one of Y, H, T, Q, M, W, W-MON, W-TUE, W-WED, W-THU, W-FRI, W-SAT, W-SUN
+    frequency : {``"Y"``, ``"H"``, ``"T"``, ``"Q"``, ``"M"``, ``"W"``, ``"W-MON"``, ``"W-TUE"``, ``"W-WED"``, ``"W-THU"``, ``"W-FRI"``, ``"W-SAT"``, ``"W-SUN"``}
+        one of ``Y``, ``H``, ``T``, ``Q``, ``M``, ``W``, ``W-MON``, ``W-TUE``, ``W-WED``, ``W-THU``, ``W-FRI``, ``W-SAT``, ``W-SUN``
     dates : datetime, iterable, optional
         either a date or an iterable of dates
     calendar : iterable, optional
@@ -1367,8 +1367,8 @@ def daysfrom(
 
     Parameters
     ----------
-    frequency : {"YS", "HS", "TS", "QS", "MS", "WS"}
-        one of YS, HS, TS, QS, MS, WS
+    frequency : {``"YS"``, ``"HS"``, ``"TS"``, ``"QS"``, ``"MS"``, ``"WS"``}
+        one of ``YS``, ``HS``, ``TS``, ``QS``, ``MS``, ``WS``
     dates : datetime, iterable, optional
         either a date or an iterable of dates
     calendar : iterable, optional
@@ -1461,8 +1461,8 @@ def daysto(
 
     Parameters
     ----------
-    frequency : {"YE", "HE", "TE", "QE", "ME", "WE"}
-        one of YE, HE, TE, QE, ME, WE
+    frequency : {``"YE"``, ``"HE"``, ``"TE"``, ``"QE"``, ``"ME"``, ``"WE"``}
+        one of ``YE``, ``HE``, ``TE``, ``QE``, ``ME``, ``WE``
     dates : datetime, iterable, optional
         either a date or an iterable of dates
     calendar : iterable, optional
@@ -1549,8 +1549,8 @@ def weekdayof(frequency: str, date: datetime.date, *, base: int = 1) -> int:
 
     Parameters
     ----------
-    frequency : {"Y", "H", "T", "Q", "M"}
-        one of Y, H, T, Q, M
+    frequency : {``"Y"``, ``"H"``, ``"T"``, ``"Q"``, ``"M"``}
+        one of ``Y``, ``H``, ``T``, ``Q``, ``M``
     date : datetime-like
         the date
     base : {1, 0}, optional
