@@ -782,6 +782,41 @@ def test_offset_errors_and_lists(daily):
 
 
 @pytest.mark.parametrize(
+    "day, days, roll, expected",
+    [
+        (4, 0, "forward", 6),
+        (4, 0, "back", 3),
+        (4, 1, "forward", 7),
+        (4, -1, "back", 2),
+        (3, 1, "forward", 6),  # in the calendar: not rolled
+        (3, 1, "back", 6),
+        (1, 1, "forward", 3),
+        (9, -1, "back", 6),
+    ],
+)
+def test_offset_roll(day, days, roll, expected):
+    calendar = dtwo.Calendar([D(2020, 1, d) for d in (2, 3, 6, 7)])
+    assert calendar.offset(D(2020, 1, day), days, roll=roll) == D(2020, 1, expected)
+    assert calendar.offset([D(2020, 1, day)], days, roll=roll) == [D(2020, 1, expected)]
+
+
+@pytest.mark.parametrize(
+    "day, days, roll, error",
+    [
+        (4, 1, None, ValueError),
+        (3, 1, "next", ValueError),
+        (9, -1, "forward", IndexError),
+        (1, 1, "back", IndexError),
+        (7, 1, "back", IndexError),
+    ],
+)
+def test_offset_roll_errors(day, days, roll, error):
+    calendar = dtwo.Calendar([D(2020, 1, d) for d in (2, 3, 6, 7)])
+    with pytest.raises(error):
+        calendar.offset(D(2020, 1, day), days, roll=roll)
+
+
+@pytest.mark.parametrize(
     "grouper, periods",
     [("W-FRI", 105), ("T", 6), ("H", 4), ("Y", 2)],
 )

@@ -4,6 +4,11 @@ The source code is hosted and maintained on `github <https://github.com/dschenck
 
 Unreleased
 ----------------------------------
+New features
+
+- :code:`Calendar.offset` accepts :code:`roll="forward"` or :code:`roll="back"`, to
+  offset from a date which is not in the calendar
+
 Breaking changes
 
 - an integer weekday outside :code:`0` to :code:`6` raises a :code:`ValueError`.
