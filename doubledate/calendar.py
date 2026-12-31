@@ -234,16 +234,11 @@ class Calendar:
             - :code:`W`   for weekly (or any weekday variant, e.g. :code:`W-MON`)
             - :code:`D`   for daily
             - :code:`B`   for daily except for Saturday and Sunday
-            - :code:`H`   for hourly
-            - :code:`MIN` for minutely
-            - :code:`S`   for secondly
+            - :code:`h`   for hourly
+            - :code:`min` for minutely
+            - :code:`s`   for secondly
 
             or any :code:`dateutil.rrule` constant (e.g. :code:`dateutil.rrule.MONTHLY`)
-
-            .. warning::
-
-                Here :code:`"H"` (and so the constant :code:`dtwo.H`) means **hourly**.
-                Elsewhere in doubledate it means semester (half year).
         starting : datetime
             The starting date in the calendar.
             Alias for :code:`dtstart` in :code:`dateutil.rrule.rrule`.
@@ -313,9 +308,9 @@ class Calendar:
             "M": dateutil.rrule.MONTHLY,
             "W": dateutil.rrule.WEEKLY,
             "D": dateutil.rrule.DAILY,
-            "H": dateutil.rrule.HOURLY,
-            "MIN": dateutil.rrule.MINUTELY,
-            "S": dateutil.rrule.SECONDLY,
+            "h": dateutil.rrule.HOURLY,
+            "min": dateutil.rrule.MINUTELY,
+            "s": dateutil.rrule.SECONDLY,
         }
 
         weekdays = {

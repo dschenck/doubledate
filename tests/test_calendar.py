@@ -934,3 +934,15 @@ def test_collection_repr():
     calendar = dtwo.Calendar([dtwo.date(2020, 1, 2), dtwo.date(2020, 2, 3)])
     assert repr(calendar.groupby("M")) == "<Collection: 2 calendars>"
     assert repr(calendar.groupby("Y")) == "<Collection: 1 calendar>"
+
+
+@pytest.mark.parametrize("freq, expected", [("h", 25), ("min", 1441), ("s", 86401)])
+def test_create_intraday(freq, expected):
+    calendar = dtwo.Calendar.create(freq, starting=D(2024, 1, 1), ending=D(2024, 1, 2))
+    assert len(calendar) == expected
+
+
+@pytest.mark.parametrize("freq", ["H", "MIN", "S", dtwo.H])
+def test_create_former_intraday_codes(freq):
+    with pytest.raises(ValueError, match="Expected freq"):
+        dtwo.Calendar.create(freq, starting=D(2024, 1, 1), ending=D(2024, 1, 2))
