@@ -639,3 +639,21 @@ def test_parse_rejects_other_text_by_default(value):
 def test_parse_fuzzy_reads_year_first_dates_within_text(dayfirst):
     parsed = dtwo.parse("due 2020-03-04", dayfirst=dayfirst, fuzzy=True)
     assert parsed == dtwo.date(2020, 3, 4)
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda date: dtwo.sow(date, weekday="X"),
+        lambda date: dtwo.eow(date, weekday="X"),
+        lambda date: dtwo.next("X", asof=date),
+        lambda date: dtwo.last("X", asof=date),
+        lambda date: dtwo.floor(date, "W-XXX"),
+        lambda date: dtwo.ceil(date, "W-XXX"),
+    ],
+)
+def test_unknown_weekday(call):
+    with pytest.raises(ValueError, match="expected weekday to be one of") as error:
+        call(dtwo.date(2020, 1, 15))
+    assert isinstance(error.value, KeyError)
+    assert str(error.value).startswith("expected")
