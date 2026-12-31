@@ -1248,15 +1248,21 @@ class Calendar:
         )
 
     @overload
-    def offset(self, date: datetime.date, days: int) -> datetime.date: ...
+    def offset(
+        self, date: datetime.date, days: int, *, roll: str | None = ...
+    ) -> datetime.date: ...
 
     @overload
     def offset(
-        self, date: Iterable[datetime.date], days: int
+        self, date: Iterable[datetime.date], days: int, *, roll: str | None = ...
     ) -> list[datetime.date]: ...
 
     def offset(
-        self, date: datetime.date | Iterable[datetime.date], days: int
+        self,
+        date: datetime.date | Iterable[datetime.date],
+        days: int,
+        *,
+        roll: str | None = None,
     ) -> datetime.date | list[datetime.date]:
         """
         Returns the date in the calendar offset by n days.
@@ -1267,6 +1273,10 @@ class Calendar:
             the reference date
         days : int
             the offset
+        roll : {:code:`"forward"`, :code:`"back"`} or :code:`None`, optional
+            what to do if the date is not in the calendar: first move to the next
+            (:code:`"forward"`) or previous (:code:`"back"`) date in the calendar, then
+            offset from there. By default (:code:`None`), raise an error
 
         Returns
         -------
@@ -1276,9 +1286,10 @@ class Calendar:
         Raises
         ------
         ValueError
-            if the date is not in the calendar
+            if the date is not in the calendar and roll is :code:`None`, or if roll is
+            not recognised
         IndexError
-            if the result falls outside the calendar
+            if the rolled date or the result falls outside the calendar
 
         Examples
         --------
@@ -1286,6 +1297,14 @@ class Calendar:
         ...     [datetime.date(2020, 1, day) for day in (2, 3, 6, 7)]
         ... )
         >>> calendar.offset(datetime.date(2020, 1, 3), 1)
+        datetime.date(2020, 1, 6)
+
+        Saturday 4 January is not in the calendar
+
+        >>> calendar.offset(datetime.date(2020, 1, 4), 1, roll="forward")
+        datetime.date(2020, 1, 7)
+
+        >>> calendar.offset(datetime.date(2020, 1, 4), 1, roll="back")
         datetime.date(2020, 1, 6)
 
         See Also
@@ -1297,15 +1316,23 @@ class Calendar:
         :func:`doubledate.offset`
             offset a date
         """
+        if roll not in (None, "forward", "back"):
+            raise ValueError(
+                f"roll should be one of 'forward', 'back' or None, {roll} given"
+            )
         if isinstance(date, collections.abc.Iterable):
-            return [self.offset(date=d, days=days) for d in date]
-        if date not in self:
+            return [self.offset(date=d, days=days, roll=roll) for d in date]
+        if date in self:
+            position = self.index(date)
+        elif roll == "forward":
+            position = self.__dates__.bisect_right(date)
+        elif roll == "back":
+            position = self.__dates__.bisect_left(date) - 1
+        else:
             raise ValueError(f"{date} is not in the calendar")
-        if self.index(date) + days < 0:
+        if not (0 <= position < len(self) and 0 <= position + days < len(self)):
             raise IndexError("Out of bounds")
-        if self.index(date) + days >= len(self):
-            raise IndexError("Out of bounds")
-        return self[self.index(date) + days]
+        return self[position + days]
 
     def groupby(
         self,
