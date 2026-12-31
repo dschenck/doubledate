@@ -22,17 +22,6 @@ _YEAR_FIRST = re.compile(
 )
 
 
-class UnknownWeekdayError(ValueError, KeyError):
-    """
-    Raised for an unrecognised weekday name.
-
-    It is a ValueError, and also a KeyError, which was raised up to version 0.2.0.
-    """
-
-    def __str__(self) -> str:
-        return Exception.__str__(self)  # KeyError would quote the message
-
-
 def _weekday_number(weekday: Weekday) -> int:
     """
     Returns the weekday as an integer (Monday is 0).
@@ -42,7 +31,7 @@ def _weekday_number(weekday: Weekday) -> int:
     try:
         return constants.WEEKDAYS[weekday]
     except KeyError:
-        raise UnknownWeekdayError(
+        raise ValueError(
             f"expected weekday to be one of {', '.join(constants.WEEKDAYS)}, "
             f"received {weekday}"
         ) from None

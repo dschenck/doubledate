@@ -4,12 +4,11 @@ The source code is hosted and maintained on `github <https://github.com/dschenck
 
 Unreleased
 ----------------------------------
-Changes
+Breaking changes
 
 - an unrecognised weekday name, as in :code:`sow(date, weekday="X")` or
-  :code:`floor(date, "W-XXX")`, raises a :code:`ValueError` instead of a bare
-  :code:`KeyError`. The error is still a :code:`KeyError` too, so existing handlers
-  keep working
+  :code:`floor(date, "W-XXX")`, raises a :code:`ValueError` instead of a
+  :code:`KeyError`
 
 Version 0.2.0 (30 December 2026)
 ----------------------------------
