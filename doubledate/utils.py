@@ -27,6 +27,11 @@ def _weekday_number(weekday: Weekday) -> int:
     Returns the weekday as an integer (Monday is :code:`0`).
     """
     if not isinstance(weekday, str):
+        if weekday not in range(7):
+            raise ValueError(
+                f"expected weekday to be between 0 (Monday) and 6 (Sunday), "
+                f"received {weekday}"
+            )
         return weekday
     try:
         return constants.WEEKDAYS[weekday]
@@ -272,7 +277,7 @@ def sow(date: D, offset: int = 0, weekday: Weekday = "MON") -> D:
     Raises
     ------
     ValueError
-        if the weekday is not a recognised name
+        if the weekday is not a recognised name, or an integer between :code:`0` and :code:`6`
 
     Examples
     --------
@@ -322,7 +327,7 @@ def next(weekday: Weekday, *, asof: datetime.date | None = None) -> datetime.dat
     Raises
     ------
     ValueError
-        if the weekday is not a recognised name
+        if the weekday is not a recognised name, or an integer between :code:`0` and :code:`6`
 
     Examples
     --------
@@ -373,7 +378,7 @@ def eow(date: D, offset: int = 0, weekday: Weekday = "SUN") -> D:
     Raises
     ------
     ValueError
-        if the weekday is not a recognised name
+        if the weekday is not a recognised name, or an integer between :code:`0` and :code:`6`
 
     Examples
     --------
@@ -421,7 +426,7 @@ def last(weekday: Weekday, *, asof: datetime.date | None = None) -> datetime.dat
     Raises
     ------
     ValueError
-        if the weekday is not a recognised name
+        if the weekday is not a recognised name, or an integer between :code:`0` and :code:`6`
 
     Examples
     --------
