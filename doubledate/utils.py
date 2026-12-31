@@ -48,9 +48,12 @@ def today() -> datetime.date:
 
     See Also
     --------
-    tomorrow : compute tomorrow's date
-    yesterday : compute yesterday's date
-    now : compute current datetime
+    :func:`~doubledate.tomorrow`
+        tomorrow's date
+    :func:`~doubledate.yesterday`
+        yesterday's date
+    :func:`~doubledate.now`
+        current datetime
     """
     return datetime.date.today()
 
@@ -66,7 +69,12 @@ def tomorrow() -> datetime.date:
 
     See Also
     --------
-    today, yesterday, now
+    :func:`~doubledate.today`
+        today's date
+    :func:`~doubledate.yesterday`
+        yesterday's date
+    :func:`~doubledate.now`
+        current datetime
     """
     return datetime.date.today() + datetime.timedelta(days=1)
 
@@ -82,7 +90,12 @@ def yesterday() -> datetime.date:
 
     See Also
     --------
-    today, tomorrow, now
+    :func:`~doubledate.today`
+        today's date
+    :func:`~doubledate.tomorrow`
+        tomorrow's date
+    :func:`~doubledate.now`
+        current datetime
     """
     return datetime.date.today() - datetime.timedelta(days=1)
 
@@ -98,7 +111,12 @@ def now() -> datetime.datetime:
 
     See Also
     --------
-    today, tomorrow, yesterday
+    :func:`~doubledate.today`
+        today's date
+    :func:`~doubledate.tomorrow`
+        tomorrow's date
+    :func:`~doubledate.yesterday`
+        yesterday's date
     """
     return datetime.datetime.now()
 
@@ -132,7 +150,14 @@ def semester(date: datetime.date, *, base: int = 1) -> int:
 
     See Also
     --------
-    trimester, quarter
+    :func:`~doubledate.trimester`
+        trimester of a date
+    :func:`~doubledate.quarter`
+        quarter of a date
+    :func:`~doubledate.sos`
+        start of the semester
+    :func:`~doubledate.eos`
+        end of the semester
     """
     return (date.month - 1) // 6 + base
 
@@ -169,7 +194,14 @@ def trimester(date: datetime.date, *, base: int = 1) -> int:
 
     See Also
     --------
-    semester, quarter
+    :func:`~doubledate.semester`
+        semester of a date
+    :func:`~doubledate.quarter`
+        quarter of a date
+    :func:`~doubledate.sot`
+        start of the trimester
+    :func:`~doubledate.eot`
+        end of the trimester
     """
     return (date.month - 1) // 4 + base
 
@@ -203,7 +235,14 @@ def quarter(date: datetime.date, *, base: int = 1) -> int:
 
     See Also
     --------
-    semester, trimester
+    :func:`~doubledate.semester`
+        semester of a date
+    :func:`~doubledate.trimester`
+        trimester of a date
+    :func:`~doubledate.soq`
+        start of the quarter
+    :func:`~doubledate.eoq`
+        end of the quarter
     """
     return (date.month - 1) // 3 + base
 
@@ -252,11 +291,10 @@ def sow(date: D, offset: int = 0, weekday: Weekday = "MON") -> D:
 
     See Also
     --------
-    eow : compute end of week
-    som : compute start of month
-    soq : compute start of quarter
-    sot : compute start of trimester
-    soy : compute start of year
+    :func:`~doubledate.eow`
+        end of the week
+    :func:`~doubledate.floor`
+        start of any period
     """
     weekday = _weekday_number(weekday)
     return date + datetime.timedelta(offset * 7 - ((date.weekday() - weekday) % 7))
@@ -296,8 +334,14 @@ def next(weekday: Weekday, *, asof: datetime.date | None = None) -> datetime.dat
 
     See Also
     --------
-    sow : compute start of week
-    last : compute last weekday (e.g. Monday)
+    :func:`~doubledate.last`
+        previous given weekday
+    :func:`~doubledate.offset`
+        offset a date
+    :func:`~doubledate.sow`
+        start of the week
+    :func:`~doubledate.eow`
+        end of the week
     """
     return sow(asof or today(), offset=1, weekday=weekday)
 
@@ -348,7 +392,10 @@ def eow(date: D, offset: int = 0, weekday: Weekday = "SUN") -> D:
 
     See Also
     --------
-    sow : compute start of week
+    :func:`~doubledate.sow`
+        start of the week
+    :func:`~doubledate.ceil`
+        end of any period
     """
     weekday = _weekday_number(weekday)
     return date + datetime.timedelta((weekday - date.weekday()) % 7 + offset * 7)
@@ -386,6 +433,17 @@ def last(weekday: Weekday, *, asof: datetime.date | None = None) -> datetime.dat
 
     >>> last("WED", asof=datetime.date(2020, 1, 15))
     datetime.date(2020, 1, 8)
+
+    See Also
+    --------
+    :func:`~doubledate.next`
+        next given weekday
+    :func:`~doubledate.offset`
+        offset a date
+    :func:`~doubledate.sow`
+        start of the week
+    :func:`~doubledate.eow`
+        end of the week
     """
     if asof is None:
         asof = today()
@@ -430,7 +488,12 @@ def som(date: D, offset: int = 0) -> D:
 
     See Also
     --------
-    eom : compute the end of the month
+    :func:`~doubledate.eom`
+        end of the month
+    :func:`~doubledate.floor`
+        start of any period
+    :meth:`Calendar.som <doubledate.Calendar.som>`
+        first open day of the month
     """
     return date.replace(
         year=(date.year + (date.month + offset - 1) // 12),
@@ -475,7 +538,12 @@ def eom(date: D, offset: int = 0) -> D:
 
     See Also
     --------
-    som : compute the start of the month
+    :func:`~doubledate.som`
+        start of the month
+    :func:`~doubledate.ceil`
+        end of any period
+    :meth:`Calendar.eom <doubledate.Calendar.eom>`
+        last open day of the month
     """
     if offset == 0:
         return date.replace(
@@ -509,6 +577,15 @@ def soq(date: D, offset: int = 0) -> D:
 
     >>> soq(today, 1)
     datetime.date(2020, 4, 1)
+
+    See Also
+    --------
+    :func:`~doubledate.eoq`
+        end of the quarter
+    :func:`~doubledate.floor`
+        start of any period
+    :meth:`Calendar.soq <doubledate.Calendar.soq>`
+        first open day of the quarter
     """
     return (eoq(date, offset) - datetime.timedelta(2 * 31 + 1)).replace(day=1)
 
@@ -538,6 +615,15 @@ def eoq(date: D, offset: int = 0) -> D:
 
     >>> eoq(today, 1)
     datetime.date(2020, 6, 30)
+
+    See Also
+    --------
+    :func:`~doubledate.soq`
+        start of the quarter
+    :func:`~doubledate.ceil`
+        end of any period
+    :meth:`Calendar.eoq <doubledate.Calendar.eoq>`
+        last open day of the quarter
     """
     return eom(
         date.replace(
@@ -573,6 +659,15 @@ def eot(date: D, offset: int = 0) -> D:
 
     >>> eot(today, 1)
     datetime.date(2020, 8, 31)
+
+    See Also
+    --------
+    :func:`~doubledate.sot`
+        start of the trimester
+    :func:`~doubledate.ceil`
+        end of any period
+    :meth:`Calendar.eot <doubledate.Calendar.eot>`
+        last open day of the trimester
     """
     return eom(
         date.replace(
@@ -607,6 +702,15 @@ def sot(date: D, offset: int = 0) -> D:
 
     >>> sot(datetime.date(2020, 5, 15), 1)
     datetime.date(2020, 9, 1)
+
+    See Also
+    --------
+    :func:`~doubledate.eot`
+        end of the trimester
+    :func:`~doubledate.floor`
+        start of any period
+    :meth:`Calendar.sot <doubledate.Calendar.sot>`
+        first open day of the trimester
     """
     return (eot(date, offset) - datetime.timedelta(3 * 31 + 1)).replace(day=1)
 
@@ -635,6 +739,15 @@ def eos(date: D, offset: int = 0) -> D:
 
     >>> eos(datetime.date(2020, 5, 15), 1)
     datetime.date(2020, 12, 31)
+
+    See Also
+    --------
+    :func:`~doubledate.sos`
+        start of the semester
+    :func:`~doubledate.ceil`
+        end of any period
+    :meth:`Calendar.eos <doubledate.Calendar.eos>`
+        last open day of the semester
     """
     return eom(
         date.replace(
@@ -669,6 +782,15 @@ def sos(date: D, offset: int = 0) -> D:
 
     >>> sos(datetime.date(2020, 5, 15), 1)
     datetime.date(2020, 7, 1)
+
+    See Also
+    --------
+    :func:`~doubledate.eos`
+        end of the semester
+    :func:`~doubledate.floor`
+        start of any period
+    :meth:`Calendar.sos <doubledate.Calendar.sos>`
+        first open day of the semester
     """
     return (eos(date, offset) - datetime.timedelta(5 * 31 + 1)).replace(day=1)
 
@@ -697,6 +819,15 @@ def soy(date: D, offset: int = 0) -> D:
 
     >>> soy(datetime.date(2020, 5, 15), 1)
     datetime.date(2021, 1, 1)
+
+    See Also
+    --------
+    :func:`~doubledate.eoy`
+        end of the year
+    :func:`~doubledate.floor`
+        start of any period
+    :meth:`Calendar.soy <doubledate.Calendar.soy>`
+        first open day of the year
     """
     return type(date)(date.year + offset, 1, 1)
 
@@ -725,6 +856,15 @@ def eoy(date: D, offset: int = 0) -> D:
 
     >>> eoy(datetime.date(2020, 5, 15), 1)
     datetime.date(2021, 12, 31)
+
+    See Also
+    --------
+    :func:`~doubledate.soy`
+        start of the year
+    :func:`~doubledate.ceil`
+        end of any period
+    :meth:`Calendar.eoy <doubledate.Calendar.eoy>`
+        last open day of the year
     """
     return type(date)(date.year + offset, 12, 31)
 
@@ -754,6 +894,23 @@ def floor(date: D, frequency: str) -> D:
 
     >>> floor(datetime.date(2020, 7, 4), "Q")
     datetime.date(2020, 7, 1) #start of quarter
+
+    See Also
+    --------
+    :func:`~doubledate.ceil`
+        end of any period
+    :func:`~doubledate.sow`
+        start of the week
+    :func:`~doubledate.som`
+        start of the month
+    :func:`~doubledate.soq`
+        start of the quarter
+    :func:`~doubledate.sot`
+        start of the trimester
+    :func:`~doubledate.sos`
+        start of the semester
+    :func:`~doubledate.soy`
+        start of the year
     """
     if frequency == "Y":
         return soy(date)
@@ -797,6 +954,23 @@ def ceil(date: D, frequency: str) -> D:
 
     >>> ceil(datetime.date(2020, 7, 4), "Q")
     datetime.date(2020, 9, 30) #end of quarter
+
+    See Also
+    --------
+    :func:`~doubledate.floor`
+        start of any period
+    :func:`~doubledate.eow`
+        end of the week
+    :func:`~doubledate.eom`
+        end of the month
+    :func:`~doubledate.eoq`
+        end of the quarter
+    :func:`~doubledate.eot`
+        end of the trimester
+    :func:`~doubledate.eos`
+        end of the semester
+    :func:`~doubledate.eoy`
+        end of the year
     """
     if frequency == "Y":
         return eoy(date)
@@ -882,6 +1056,11 @@ def parse(
     ------
     ValueError
         if the string cannot be read as a date
+
+    See Also
+    --------
+    :meth:`diem.parse <doubledate.diem.parse>`
+        parse a value into a diem
     """
     if isinstance(date, datetime.date):
         return date
@@ -1035,6 +1214,15 @@ def offset(
 
     >>> offset(jan31, months=1, handle=lambda eom, days: days)
     datetime.date(2020, 3, 2) #handle returns the size of the gap
+
+    See Also
+    --------
+    :func:`~doubledate.next`
+        next given weekday
+    :func:`~doubledate.last`
+        previous given weekday
+    :meth:`Calendar.offset <doubledate.Calendar.offset>`
+        offset by a number of open days
     """
     if sum(arg is not None for arg in [days, weekdays, weeks, months, years, to]) != 1:
         raise ValueError(
@@ -1145,6 +1333,15 @@ class datemap(Generic[V]):
         >>> mapping = dtwo.datemap({d: i for i, d in enumerate(holidays)})
         >>> mapping[datetime.date(2022, 6, 4)]
         2
+
+    See Also
+    --------
+    :func:`~doubledate.dayof`
+        position of a date within its period
+    :func:`~doubledate.daysfrom`
+        days since the start of the period
+    :func:`~doubledate.daysto`
+        days to the end of the period
     """
 
     def __init__(self, mapping: Mapping[datetime.date, V]) -> None:
@@ -1276,6 +1473,19 @@ def dayof(
 
         If given a set of dates and a custom calendar, the function returns the number of days
         since the start of the frequency using the custom calendar as the reference.
+
+    See Also
+    --------
+    :func:`~doubledate.daysfrom`
+        days since the start of the period
+    :func:`~doubledate.daysto`
+        days to the end of the period
+    :func:`~doubledate.weekdayof`
+        occurrence of the weekday within the period
+    :meth:`Calendar.dayof <doubledate.Calendar.dayof>`
+        position of each date within its period
+    :class:`~doubledate.datemap`
+        mapping of dates to values
     """
 
     FREQUENCIES = [
@@ -1412,6 +1622,19 @@ def daysfrom(
         2020-03-02 0
         ...
         2020-03-30 26
+
+    See Also
+    --------
+    :func:`~doubledate.dayof`
+        position of a date within its period
+    :func:`~doubledate.daysto`
+        days to the end of the period
+    :func:`~doubledate.weekdayof`
+        occurrence of the weekday within the period
+    :meth:`Calendar.daysfrom <doubledate.Calendar.daysfrom>`
+        open days since the start of the period
+    :class:`~doubledate.datemap`
+        mapping of dates to values
     """
     FREQUENCIES = {"YS": "Y", "HS": "H", "TS": "T", "QS": "Q", "MS": "M", "WS": "W"}
 
@@ -1500,6 +1723,19 @@ def daysto(
     .. warning::
         If given a date (rather than a list of dates), the function returns the number of days to the
         end of the calendar frequency.
+
+    See Also
+    --------
+    :func:`~doubledate.dayof`
+        position of a date within its period
+    :func:`~doubledate.daysfrom`
+        days since the start of the period
+    :func:`~doubledate.weekdayof`
+        occurrence of the weekday within the period
+    :meth:`Calendar.daysto <doubledate.Calendar.daysto>`
+        open days to the end of the period
+    :class:`~doubledate.datemap`
+        mapping of dates to values
     """
 
     FREQUENCIES = {"YE": "Y", "HE": "H", "TE": "T", "QE": "Q", "ME": "M", "WE": "W"}
@@ -1571,6 +1807,15 @@ def weekdayof(frequency: str, date: datetime.date, *, base: int = 1) -> int:
 
     >>> weekdayof("M", datetime.date(2020,3,31))
     5 #5th Tuesday of March
+
+    See Also
+    --------
+    :func:`~doubledate.dayof`
+        position of a date within its period
+    :func:`~doubledate.daysfrom`
+        days since the start of the period
+    :func:`~doubledate.daysto`
+        days to the end of the period
     """
     if frequency not in ["Y", "H", "T", "Q", "M"]:
         raise ValueError(

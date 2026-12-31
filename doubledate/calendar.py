@@ -31,6 +31,13 @@ class BD:
         one of :code:`"D"`, :code:`"W"`, :code:`"M"`, :code:`"Q"`, :code:`"H"` or :code:`"Y"`
     base : {:code:`0`, :code:`1`}, optional
         whether to consider the index 1-based or 0-based
+
+    See Also
+    --------
+    :class:`~doubledate.Calendar`
+        immutable set of dates
+    :class:`~doubledate.calendar.Collection`
+        calendars by period
     """
 
     def __init__(self, index: int, frequency: str = "M", *, base: int = 0) -> None:
@@ -81,6 +88,13 @@ class BD:
             if :code:`onerror` is :code:`"raise"` and a period has no such business day
         ValueError
             if :code:`onerror` is not recognised and a period has no such business day
+
+        See Also
+        --------
+        :meth:`Calendar.split <doubledate.Calendar.split>`
+            split on a business day
+        :meth:`Collection.nth <doubledate.calendar.Collection.nth>`
+            nth date of each period
         """
         if self.frequency == "D":
             return calendar
@@ -161,6 +175,13 @@ class Calendar:
     produce unexpected results. Mixing :code:`datetime.date` and
     :code:`datetime.datetime` objects raises a :code:`TypeError`, as they cannot
     be compared.
+
+    See Also
+    --------
+    :class:`~doubledate.BD`
+        business day of each period
+    :class:`~doubledate.calendar.Collection`
+        calendars by period
     """
 
     #: maximum number of date-bounded slices cached per calendar (see __getitem__)
@@ -266,6 +287,11 @@ class Calendar:
             ...     bysetpos=1,
             ... )
             <doubledate.calendar.Calendar object at 0x17045b0f430>
+
+        See Also
+        --------
+        :meth:`Calendar.generate <doubledate.Calendar.generate>`
+            every day between two dates (deprecated)
         """
         if rrule is not None:
             if isinstance(rrule, str):
@@ -378,6 +404,11 @@ class Calendar:
 
             >>> calendar[-1]
             datetime.date(2021, 12, 31)
+
+        See Also
+        --------
+        :meth:`Calendar.create <doubledate.Calendar.create>`
+            build from a recurrence rule
         """
         warnings.warn(
             "Calendar.generate is marked for deprecation and may be removed in future versions. Use Calendar.create instead",
@@ -412,10 +443,12 @@ class Calendar:
 
         See Also
         --------
-        Calendar.first
-            Returns the first date in the calendar
-        Calendar.end
-            Alias
+        :attr:`Calendar.first <doubledate.Calendar.first>`
+            first date
+        :attr:`Calendar.start <doubledate.Calendar.start>`
+            first date
+        :attr:`Calendar.end <doubledate.Calendar.end>`
+            last date
         """
         return self[-1]
 
@@ -436,10 +469,12 @@ class Calendar:
 
         See Also
         --------
-        Calendar.start
-            Returns the first date in the calendar
-        Calendar.last
-            Alias
+        :attr:`Calendar.first <doubledate.Calendar.first>`
+            first date
+        :attr:`Calendar.start <doubledate.Calendar.start>`
+            first date
+        :attr:`Calendar.last <doubledate.Calendar.last>`
+            last date
         """
         return self.last
 
@@ -460,10 +495,12 @@ class Calendar:
 
         See Also
         --------
-        Calendar.start
-            alias
-        Calendar.last
-            Returns the last date in the calendar
+        :attr:`Calendar.start <doubledate.Calendar.start>`
+            first date
+        :attr:`Calendar.last <doubledate.Calendar.last>`
+            last date
+        :attr:`Calendar.end <doubledate.Calendar.end>`
+            last date
         """
         return self[0]
 
@@ -484,10 +521,12 @@ class Calendar:
 
         See Also
         --------
-        Calendar.first
-            alias
-        Calendar.end
-            Returns the last date in the calendar
+        :attr:`Calendar.first <doubledate.Calendar.first>`
+            first date
+        :attr:`Calendar.last <doubledate.Calendar.last>`
+            last date
+        :attr:`Calendar.end <doubledate.Calendar.end>`
+            last date
         """
         return self.first
 
@@ -549,6 +588,13 @@ class Calendar:
         -------
         int
             Position (0-based) of the date
+
+        See Also
+        --------
+        :meth:`Calendar.offset <doubledate.Calendar.offset>`
+            offset by a number of open days
+        :meth:`Calendar.daysbetween <doubledate.Calendar.daysbetween>`
+            number of open days between two dates
         """
         if isinstance(date, collections.abc.Iterable):
             return [self.index(d) for d in date]
@@ -674,6 +720,17 @@ class Calendar:
         -------
         Calendar
             The union of self with others
+
+        See Also
+        --------
+        :meth:`Calendar.difference <doubledate.Calendar.difference>`
+            dates not in the others
+        :meth:`Calendar.intersection <doubledate.Calendar.intersection>`
+            dates in all calendars
+        :meth:`Calendar.join <doubledate.Calendar.join>`
+            switch from one calendar to another
+        :meth:`Calendar.inverse <doubledate.Calendar.inverse>`
+            dates not in the calendar
         """
         return Calendar(self.__dates__.union(*others))
 
@@ -690,6 +747,17 @@ class Calendar:
         -------
         Calendar
             The difference of this calendar with others
+
+        See Also
+        --------
+        :meth:`Calendar.union <doubledate.Calendar.union>`
+            dates in any calendar
+        :meth:`Calendar.intersection <doubledate.Calendar.intersection>`
+            dates in all calendars
+        :meth:`Calendar.join <doubledate.Calendar.join>`
+            switch from one calendar to another
+        :meth:`Calendar.inverse <doubledate.Calendar.inverse>`
+            dates not in the calendar
         """
         return Calendar(self.__dates__.difference(*others))
 
@@ -705,6 +773,17 @@ class Calendar:
         Returns
         -------
         Calendar
+
+        See Also
+        --------
+        :meth:`Calendar.union <doubledate.Calendar.union>`
+            dates in any calendar
+        :meth:`Calendar.difference <doubledate.Calendar.difference>`
+            dates not in the others
+        :meth:`Calendar.join <doubledate.Calendar.join>`
+            switch from one calendar to another
+        :meth:`Calendar.inverse <doubledate.Calendar.inverse>`
+            dates not in the calendar
         """
         return Calendar(self.__dates__.intersection(*others))
 
@@ -762,6 +841,17 @@ class Calendar:
             >>> this.join(that, on=dtwo.date(2023,2,15)).dates
             [datetime.date(2023, 1, 1), datetime.date(2023, 2, 1),
              datetime.date(2023, 2, 15), datetime.date(2023, 3, 15)]
+
+        See Also
+        --------
+        :meth:`Calendar.union <doubledate.Calendar.union>`
+            dates in any calendar
+        :meth:`Calendar.difference <doubledate.Calendar.difference>`
+            dates not in the others
+        :meth:`Calendar.intersection <doubledate.Calendar.intersection>`
+            dates in all calendars
+        :meth:`Calendar.inverse <doubledate.Calendar.inverse>`
+            dates not in the calendar
         """
         if on is None:
             return self.union(Calendar(other)[self.end :])
@@ -824,6 +914,13 @@ class Calendar:
 
         >>> len(calendar.filter(lambda date: date.weekday() == 0))
         52
+
+        See Also
+        --------
+        :meth:`Calendar.weekdays <doubledate.Calendar.weekdays>`
+            Monday to Friday
+        :meth:`Calendar.weekends <doubledate.Calendar.weekends>`
+            Saturdays and Sundays
         """
         if func is not None:
             if not callable(func):
@@ -863,10 +960,10 @@ class Calendar:
 
         See Also
         --------
-        Calendar.weekends
-            Filter out all the weekdays
-        Calendar.filter
-            Filter out days based on a callback
+        :meth:`Calendar.filter <doubledate.Calendar.filter>`
+            dates matching a criterion
+        :meth:`Calendar.weekends <doubledate.Calendar.weekends>`
+            Saturdays and Sundays
         """
         return self.filter(lambda date: date.weekday() not in [5, 6])
 
@@ -881,10 +978,10 @@ class Calendar:
 
         See Also
         --------
-        Calendar.weekdays
-            Filter out all the weekends
-        Calendar.filter
-            Filter out days based on a callback
+        :meth:`Calendar.filter <doubledate.Calendar.filter>`
+            dates matching a criterion
+        :meth:`Calendar.weekdays <doubledate.Calendar.weekdays>`
+            Monday to Friday
         """
         return self.filter(lambda date: date.weekday() in [5, 6])
 
@@ -926,6 +1023,17 @@ class Calendar:
         >>> calendar = dtwo.Calendar(holidays).inverse(
         ...    datetime.date(2022,1,1), datetime.date(2022, 12, 31)
         ... ).weekdays()
+
+        See Also
+        --------
+        :meth:`Calendar.union <doubledate.Calendar.union>`
+            dates in any calendar
+        :meth:`Calendar.difference <doubledate.Calendar.difference>`
+            dates not in the others
+        :meth:`Calendar.intersection <doubledate.Calendar.intersection>`
+            dates in all calendars
+        :meth:`Calendar.join <doubledate.Calendar.join>`
+            switch from one calendar to another
         """
         if starting is None:
             starting = self[0]
@@ -988,6 +1096,15 @@ class Calendar:
         >>> calendar = Calendar([datetime.date(2021, 1, 3), datetime.date(2021, 1, 4)])
         >>> calendar.dayof("M")[datetime.date(2021,1,3)]
         1
+
+        See Also
+        --------
+        :meth:`Calendar.daysfrom <doubledate.Calendar.daysfrom>`
+            open days since the start of the period
+        :meth:`Calendar.daysto <doubledate.Calendar.daysto>`
+            open days to the end of the period
+        :func:`doubledate.dayof`
+            position of a date within its period
         """
         if ("dayof", frequency, base) not in self.__datemaps__:
             self.__datemaps__[("dayof", frequency, base)] = utils.dayof(
@@ -1014,6 +1131,15 @@ class Calendar:
         ------
         ValueError
             if the frequency is not recognised
+
+        See Also
+        --------
+        :meth:`Calendar.dayof <doubledate.Calendar.dayof>`
+            position of each date within its period
+        :meth:`Calendar.daysto <doubledate.Calendar.daysto>`
+            open days to the end of the period
+        :func:`doubledate.daysfrom`
+            days since the start of the period
         """
         if ("daysfrom", frequency) not in self.__datemaps__:
             self.__datemaps__[("daysfrom", frequency)] = utils.daysfrom(
@@ -1040,6 +1166,15 @@ class Calendar:
         ------
         ValueError
             if the frequency is not recognised
+
+        See Also
+        --------
+        :meth:`Calendar.dayof <doubledate.Calendar.dayof>`
+            position of each date within its period
+        :meth:`Calendar.daysfrom <doubledate.Calendar.daysfrom>`
+            open days since the start of the period
+        :func:`doubledate.daysto`
+            days to the end of the period
         """
         if ("daysto", frequency) not in self.__datemaps__:
             self.__datemaps__[("daysto", frequency)] = utils.daysto(
@@ -1084,6 +1219,13 @@ class Calendar:
         ...     datetime.date(2020, 1, 2), datetime.date(2020, 1, 7), bounds="both"
         ... )
         4
+
+        See Also
+        --------
+        :meth:`Calendar.offset <doubledate.Calendar.offset>`
+            offset by a number of open days
+        :meth:`Calendar.index <doubledate.Calendar.index>`
+            position of a date
         """
         if bounds == "both":
             return len(
@@ -1145,6 +1287,15 @@ class Calendar:
         ... )
         >>> calendar.offset(datetime.date(2020, 1, 3), 1)
         datetime.date(2020, 1, 6)
+
+        See Also
+        --------
+        :meth:`Calendar.index <doubledate.Calendar.index>`
+            position of a date
+        :meth:`Calendar.daysbetween <doubledate.Calendar.daysbetween>`
+            number of open days between two dates
+        :func:`doubledate.offset`
+            offset a date
         """
         if isinstance(date, collections.abc.Iterable):
             return [self.offset(date=d, days=days) for d in date]
@@ -1206,6 +1357,15 @@ class Calendar:
         >>> calendar = Calendar(dates)
         >>> calendar.groupby(lambda date: (date.year, date.month, date.day < 15))
         <doubledate.calendar.Collection object at 0x7fd0fa52c2e0>
+
+        See Also
+        --------
+        :meth:`Calendar.resample <doubledate.Calendar.resample>`
+            alias of groupby
+        :meth:`Calendar.split <doubledate.Calendar.split>`
+            split on a business day
+        :class:`~doubledate.calendar.Collection`
+            calendars by period
         """
         if isinstance(grouper, str):
             if grouper == "W":
@@ -1271,6 +1431,13 @@ class Calendar:
         -------
         Collection
             Collection of calendars
+
+        See Also
+        --------
+        :meth:`Calendar.groupby <doubledate.Calendar.groupby>`
+            split by period or criterion
+        :meth:`Calendar.split <doubledate.Calendar.split>`
+            split on a business day
         """
         return self.groupby(grouper)
 
@@ -1325,8 +1492,12 @@ class Calendar:
 
         See Also
         --------
-        Calendar.groupby
-            Split the calendar on a criterion
+        :meth:`Calendar.groupby <doubledate.Calendar.groupby>`
+            split by period or criterion
+        :meth:`Calendar.resample <doubledate.Calendar.resample>`
+            alias of groupby
+        :class:`~doubledate.BD`
+            business day of each period
         """
         if sum(0 if arg is None else 1 for arg in [on, starting, ending]) != 1:
             raise ValueError("Expected one of on, starting or ending")
@@ -1401,8 +1572,12 @@ class Calendar:
 
         See Also
         --------
-        Calendar.lb
-            Returns the last date before
+        :meth:`Calendar.asof <doubledate.Calendar.asof>`
+            date on or before (after) another
+        :meth:`Calendar.lb <doubledate.Calendar.lb>`
+            date strictly before another
+        :meth:`Calendar.snap <doubledate.Calendar.snap>`
+            align on another calendar
         """
         if isinstance(date, collections.abc.Iterable):
             return [self.fa(d, default=default) for d in date]
@@ -1464,10 +1639,12 @@ class Calendar:
 
         See Also
         --------
-        Calendar.fa
-            Returns the first date after
-        Calendar.asof
-            Returns the most recent date on or before (after) another date
+        :meth:`Calendar.asof <doubledate.Calendar.asof>`
+            date on or before (after) another
+        :meth:`Calendar.fa <doubledate.Calendar.fa>`
+            date strictly after another
+        :meth:`Calendar.snap <doubledate.Calendar.snap>`
+            align on another calendar
         """
         if isinstance(date, collections.abc.Iterable):
             return [self.lb(d, default=default) for d in date]
@@ -1570,10 +1747,12 @@ class Calendar:
 
         See Also
         --------
-        Calendar.lb
-            last date strictly before
-        Calendar.fa
-            first date strictly after
+        :meth:`Calendar.lb <doubledate.Calendar.lb>`
+            date strictly before another
+        :meth:`Calendar.fa <doubledate.Calendar.fa>`
+            date strictly after another
+        :meth:`Calendar.snap <doubledate.Calendar.snap>`
+            align on another calendar
         """
         if isinstance(date, collections.abc.Iterable):
             return [self.asof(d, side=side, default=default) for d in date]
@@ -1626,6 +1805,15 @@ class Calendar:
         [datetime.date(2020, 1, 6)]
         >>> calendar.snap(other, fallback="previous").dates
         [datetime.date(2020, 1, 1), datetime.date(2020, 1, 6)]
+
+        See Also
+        --------
+        :meth:`Calendar.asof <doubledate.Calendar.asof>`
+            date on or before (after) another
+        :meth:`Calendar.lb <doubledate.Calendar.lb>`
+            date strictly before another
+        :meth:`Calendar.fa <doubledate.Calendar.fa>`
+            date strictly after another
         """
         if fallback not in [
             "drop",
@@ -1671,6 +1859,13 @@ class Calendar:
         ------------
         mapped : Calendar | List
             the mapped values
+
+        See Also
+        --------
+        :meth:`Calendar.pipe <doubledate.Calendar.pipe>`
+            apply a function to the calendar
+        :meth:`Collection.apply <doubledate.calendar.Collection.apply>`
+            apply a function to each period
         """
         if not callable(func):
             raise ValueError("Expected func to be a callable function")
@@ -1696,6 +1891,13 @@ class Calendar:
         ------
         ValueError
             if the date is not in the calendar
+
+        See Also
+        --------
+        :meth:`Calendar.eom <doubledate.Calendar.eom>`
+            last open day of the month
+        :func:`doubledate.som`
+            start of the month
         """
         for i in range(self.index(date), -1, -1):
             if self[i].month == date.month and self[i].year == date.year:
@@ -1720,6 +1922,13 @@ class Calendar:
         ------
         ValueError
             if the date is not in the calendar
+
+        See Also
+        --------
+        :meth:`Calendar.som <doubledate.Calendar.som>`
+            first open day of the month
+        :func:`doubledate.eom`
+            end of the month
         """
         for i in range(self.index(date), len(self)):
             if self[i].month == date.month and self[i].year == date.year:
@@ -1744,6 +1953,13 @@ class Calendar:
         ------
         ValueError
             if the date is not in the calendar
+
+        See Also
+        --------
+        :meth:`Calendar.eoq <doubledate.Calendar.eoq>`
+            last open day of the quarter
+        :func:`doubledate.soq`
+            start of the quarter
         """
         for i in range(self.index(date), -1, -1):
             if (
@@ -1771,6 +1987,13 @@ class Calendar:
         ------
         ValueError
             if the date is not in the calendar
+
+        See Also
+        --------
+        :meth:`Calendar.soq <doubledate.Calendar.soq>`
+            first open day of the quarter
+        :func:`doubledate.eoq`
+            end of the quarter
         """
         for i in range(self.index(date), len(self)):
             if (
@@ -1798,6 +2021,13 @@ class Calendar:
         ------
         ValueError
             if the date is not in the calendar
+
+        See Also
+        --------
+        :meth:`Calendar.eot <doubledate.Calendar.eot>`
+            last open day of the trimester
+        :func:`doubledate.sot`
+            start of the trimester
         """
         for i in range(self.index(date), -1, -1):
             if (
@@ -1825,6 +2055,13 @@ class Calendar:
         ------
         ValueError
             if the date is not in the calendar
+
+        See Also
+        --------
+        :meth:`Calendar.sot <doubledate.Calendar.sot>`
+            first open day of the trimester
+        :func:`doubledate.eot`
+            end of the trimester
         """
         for i in range(self.index(date), len(self)):
             if (
@@ -1852,6 +2089,13 @@ class Calendar:
         ------
         ValueError
             if the date is not in the calendar
+
+        See Also
+        --------
+        :meth:`Calendar.eos <doubledate.Calendar.eos>`
+            last open day of the semester
+        :func:`doubledate.sos`
+            start of the semester
         """
         for i in range(self.index(date), -1, -1):
             if (
@@ -1879,6 +2123,13 @@ class Calendar:
         ------
         ValueError
             if the date is not in the calendar
+
+        See Also
+        --------
+        :meth:`Calendar.sos <doubledate.Calendar.sos>`
+            first open day of the semester
+        :func:`doubledate.eos`
+            end of the semester
         """
         for i in range(self.index(date), len(self)):
             if (
@@ -1906,6 +2157,13 @@ class Calendar:
         ------
         ValueError
             if the date is not in the calendar
+
+        See Also
+        --------
+        :meth:`Calendar.eoy <doubledate.Calendar.eoy>`
+            last open day of the year
+        :func:`doubledate.soy`
+            start of the year
         """
         for i in range(self.index(date), -1, -1):
             if self[i].year == date.year:
@@ -1930,6 +2188,13 @@ class Calendar:
         ------
         ValueError
             if the date is not in the calendar
+
+        See Also
+        --------
+        :meth:`Calendar.soy <doubledate.Calendar.soy>`
+            first open day of the year
+        :func:`doubledate.eoy`
+            end of the year
         """
         for i in range(self.index(date), len(self)):
             if self[i].year == date.year:
@@ -1957,6 +2222,13 @@ class Calendar:
         >>> calendar = dtwo.Calendar([dtwo.date(2020, 1, 1), dtwo.date(2020, 1, 2)])
         >>> calendar.pipe(len)
         2
+
+        See Also
+        --------
+        :meth:`Calendar.apply <doubledate.Calendar.apply>`
+            apply a function to each date
+        :meth:`Collection.apply <doubledate.calendar.Collection.apply>`
+            apply a function to each period
         """
         return callable(self)
 
@@ -1994,6 +2266,13 @@ class Collection:
 
         >>> calendar.resample("M").nth(10, base=1) #get the 10th business day each month
         <doubledate.calendar.Calendar object at 0x...>
+
+    See Also
+    --------
+    :class:`~doubledate.Calendar`
+        immutable set of dates
+    :class:`~doubledate.BD`
+        business day of each period
     """
 
     def __init__(self, calendars: Iterable[Calendar]) -> None:
@@ -2032,6 +2311,13 @@ class Collection:
         ------
         IndexError
             if :code:`onerror` is :code:`"raise"` (default) and a period has no such date
+
+        See Also
+        --------
+        :meth:`Collection.last <doubledate.calendar.Collection.last>`
+            last date of each period
+        :meth:`Collection.nth <doubledate.calendar.Collection.nth>`
+            nth date of each period
         """
         return self.apply(lambda period: period[0], onerror=onerror).combine()
 
@@ -2059,6 +2345,13 @@ class Collection:
         ------
         IndexError
             if :code:`onerror` is :code:`"raise"` (default) and a period has no such date
+
+        See Also
+        --------
+        :meth:`Collection.first <doubledate.calendar.Collection.first>`
+            first date of each period
+        :meth:`Collection.nth <doubledate.calendar.Collection.nth>`
+            nth date of each period
         """
         return self.apply(lambda period: period[-1], onerror=onerror).combine()
 
@@ -2099,6 +2392,13 @@ class Collection:
         ------
         IndexError
             if :code:`onerror` is :code:`"raise"` (default) and a period has no such date
+
+        See Also
+        --------
+        :meth:`Collection.first <doubledate.calendar.Collection.first>`
+            first date of each period
+        :meth:`Collection.last <doubledate.calendar.Collection.last>`
+            last date of each period
         """
         if isinstance(index, slice):
             if isinstance(index.start, numbers.Integral):
@@ -2149,6 +2449,11 @@ class Collection:
         Returns
         -------
         int
+
+        See Also
+        --------
+        :meth:`Calendar.index <doubledate.Calendar.index>`
+            position of a date
         """
         if isinstance(value, datetime.date):
             for i, calendar in enumerate(self.calendars):
@@ -2209,6 +2514,17 @@ class Collection:
         ValueError
             if func is not callable, or returns something else than a date, a list of
             dates or a Calendar
+
+        See Also
+        --------
+        :meth:`Calendar.apply <doubledate.Calendar.apply>`
+            apply a function to each date
+        :meth:`Calendar.pipe <doubledate.Calendar.pipe>`
+            apply a function to the calendar
+        :meth:`Collection.filter <doubledate.calendar.Collection.filter>`
+            keep the periods matching a criterion
+        :meth:`Collection.combine <doubledate.calendar.Collection.combine>`
+            merge into one calendar
         """
         if not callable(func):
             raise ValueError("Expected func to be a callable function")
@@ -2254,6 +2570,13 @@ class Collection:
         Returns
         -------
         Calendar
+
+        See Also
+        --------
+        :meth:`Collection.apply <doubledate.calendar.Collection.apply>`
+            apply a function to each period
+        :meth:`Collection.filter <doubledate.calendar.Collection.filter>`
+            keep the periods matching a criterion
         """
         return Calendar([]).union(*self.calendars)
 
@@ -2269,6 +2592,13 @@ class Collection:
         Returns
         -------
         Collection
+
+        See Also
+        --------
+        :meth:`Collection.apply <doubledate.calendar.Collection.apply>`
+            apply a function to each period
+        :meth:`Collection.combine <doubledate.calendar.Collection.combine>`
+            merge into one calendar
         """
         if not callable(func):
             raise ValueError("Expected func to be a callable function")
