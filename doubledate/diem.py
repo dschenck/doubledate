@@ -33,7 +33,7 @@ class diem:
         the month
     day : 1..31
         the day
-    fold : {`"back"`, `"forward"`}, optional
+    fold : {:code:`"back"`, :code:`"forward"`}, optional
         how to treat 29 Feb
 
     Raises
@@ -97,10 +97,10 @@ class diem:
         ----------
         year : int
             the year of the date
-        fold : {`"back"`, `"forward"`} or `None`, optional
+        fold : {:code:`"back"`, :code:`"forward"`} or :code:`None`, optional
             how to treat 29 Feb
         dtype : type
-            the datetime type to instantiate (default is `datetime.date`)
+            the datetime type to instantiate (default is :code:`datetime.date`)
 
         Returns
         -------
@@ -116,7 +116,7 @@ class diem:
 
         Notes
         -----
-        If given, the `fold` argument overrides the fold attribute of the diem
+        If given, the :code:`fold` argument overrides the fold attribute of the diem
 
         Examples
         --------
@@ -335,7 +335,7 @@ class diem:
 
         Notes
         -----
-        If the diem is `29 Feb`, the `diem.fa` will resolve based
+        If the diem is :code:`29 Feb`, the :code:`diem.fa` will resolve based
         on the fold attribute (e.g. back to 28 Feb or forward to 1 Mar)
         """
         if (self.month, self.day) > (date.month, date.day):
@@ -350,7 +350,7 @@ class diem:
         ----------
         date : datetime.date
             the date from which to compute the target date
-        side : {`"left"`, `"right"`}, optional
+        side : {:code:`"left"`, :code:`"right"`}, optional
             whether to resolve to the most recent (left) or the first date after (right)
             the given date
 
@@ -388,7 +388,7 @@ class diem:
             the month (1 to 12)
         day : int, optional
             the day (1 to 31)
-        fold : {`"back"`, `"forward"`}, optional
+        fold : {:code:`"back"`, :code:`"forward"`}, optional
             how to treat 29 Feb
 
         Raises

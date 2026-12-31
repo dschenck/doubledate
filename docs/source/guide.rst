@@ -8,7 +8,7 @@ dates from each period.
 Build a calendar
 ----------------
 
-Start from a list of dates, or generate every weekday (`"B"`) and remove the
+Start from a list of dates, or generate every weekday (:code:`"B"`) and remove the
 holidays. :code:`Calendar.create` returns datetimes unless you pass :code:`dtype`:
 
 ::
@@ -41,7 +41,7 @@ Pick dates from each period
 ---------------------------
 
 :code:`first`, :code:`last` and :code:`nth` return a new calendar with one date per
-period. :code:`nth` counts from 0, unless you pass `base=1`, and negative
+period. :code:`nth` counts from 0, unless you pass :code:`base=1`, and negative
 positions count from the end:
 
 ::
