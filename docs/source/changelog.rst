@@ -16,17 +16,17 @@ Breaking changes
 
 - :code:`parse` reads dates written year first as year, month, day:
   :code:`parse("2020-03-04")` is now 4 March (previously 3 April), and an impossible
-  month such as ``"2020-13-01"`` now raises an error instead of being read as
+  month such as `"2020-13-01"` now raises an error instead of being read as
   13 January
-- :code:`parse` defaults to ``fuzzy=False``: strings containing unrecognised text,
-  such as ``"invoice 12"``, now raise an error. Pass ``fuzzy=True`` for the
+- :code:`parse` defaults to `fuzzy=False`: strings containing unrecognised text,
+  such as `"invoice 12"`, now raise an error. Pass `fuzzy=True` for the
   previous behaviour
-- :code:`diem.replace` raises a :code:`ValueError` for ``month=0``, ``day=0``
+- :code:`diem.replace` raises a :code:`ValueError` for `month=0`, `day=0`
   or an empty :code:`fold`, which were previously ignored
 
 Bug fixes
 
-- :code:`dayof` with ``"W-MON"`` to ``"W-SUN"`` returned wrong positions for a
+- :code:`dayof` with `"W-MON"` to `"W-SUN"` returned wrong positions for a
   list of dates or a custom calendar
 - :code:`dayof`, :code:`daysfrom` and :code:`daysto` miscounted :code:`datetime` objects
   with different times of day
@@ -56,16 +56,16 @@ New features
   for use with type checkers such as mypy
 - slices of a calendar between two dates (:code:`calendar[date1:date2]`) are cached;
   the cache size is set by :code:`Calendar.SLICE_CACHE_SIZE` (default 256)
-- :code:`Calendar.groupby` and :code:`Calendar.resample` accept ``"T"`` (trimester)
+- :code:`Calendar.groupby` and :code:`Calendar.resample` accept `"T"` (trimester)
 - :code:`diem` objects are hashable, and :code:`diem.parse` accepts month names in
-  any case (e.g. ``"Jan"``)
-- :code:`Calendar.snap` accepts the ``"last"`` and ``"following"`` fallback
+  any case (e.g. `"Jan"`)
+- :code:`Calendar.snap` accepts the `"last"` and `"following"` fallback
   aliases
-- :code:`last` accepts integer weekdays (e.g. ``dtwo.MON``)
+- :code:`last` accepts integer weekdays (e.g. `dtwo.MON`)
 
 Bug fixes
 
-- :code:`Calendar.create` failed with ``"W-MON"``-style frequencies or a single
+- :code:`Calendar.create` failed with `"W-MON"`-style frequencies or a single
   :code:`byweekday` value, and ignored :code:`dtype`
 - :code:`Collection` created from a generator was always empty
 - :code:`offset` no longer swallows unrelated exceptions when offsetting by months or years
