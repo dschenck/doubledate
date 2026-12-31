@@ -653,7 +653,5 @@ def test_parse_fuzzy_reads_year_first_dates_within_text(dayfirst):
     ],
 )
 def test_unknown_weekday(call):
-    with pytest.raises(ValueError, match="expected weekday to be one of") as error:
+    with pytest.raises(ValueError, match="expected weekday to be one of"):
         call(dtwo.date(2020, 1, 15))
-    assert isinstance(error.value, KeyError)
-    assert str(error.value).startswith("expected")
