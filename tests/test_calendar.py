@@ -881,3 +881,21 @@ def test_period_start_of_a_later_period(daily, method):
 def test_snap_drops_dates_by_default():
     calendar = dtwo.Calendar([D(2020, 1, 1), D(2020, 1, 2)])
     assert calendar.snap([D(2020, 1, 2)]).dates == [D(2020, 1, 2)]
+
+
+@pytest.mark.parametrize(
+    "days, expected",
+    [
+        ([], "<Calendar: empty>"),
+        ([2], "<Calendar: 1 date, 2020-01-02>"),
+        ([3, 2, 6], "<Calendar: 3 dates from 2020-01-02 to 2020-01-06>"),
+    ],
+)
+def test_repr(days, expected):
+    assert repr(dtwo.Calendar([dtwo.date(2020, 1, day) for day in days])) == expected
+
+
+def test_collection_repr():
+    calendar = dtwo.Calendar([dtwo.date(2020, 1, 2), dtwo.date(2020, 2, 3)])
+    assert repr(calendar.groupby("M")) == "<Collection: 2 calendars>"
+    assert repr(calendar.groupby("Y")) == "<Collection: 1 calendar>"
