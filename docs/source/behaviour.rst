@@ -85,6 +85,34 @@ Functions returning the start or end of a period keep the time of day of a
 :code:`dayof`, :code:`daysfrom` and :code:`daysto` count calendar days, whatever
 the time of day.
 
+Mixing date types
+-----------------
+
+Use the same type of date in a calendar and in the values passed to it.
+:code:`datetime.datetime` and :code:`pandas.Timestamp` work with each other, but
+neither mixes with a plain :code:`datetime.date`. A date on an open day is not
+found in a calendar of datetimes, even at midnight:
+
+::
+
+    >>> opens = dtwo.Calendar([datetime.datetime(2020, 1, 15)])
+    >>> datetime.date(2020, 1, 15) in opens
+    False
+
+For the same reason, :code:`difference` removes nothing and :code:`intersection`
+is empty, without raising an error:
+
+::
+
+    >>> len(opens.difference([datetime.date(2020, 1, 15)]))
+    1
+    >>> len(opens.intersection([datetime.date(2020, 1, 15)]))
+    0
+
+Lookups such as :code:`asof`, :code:`lb` and :code:`fa`, as well as
+:code:`union`, raise a :code:`TypeError`. Convert values to the calendar's type
+before passing them in.
+
 Calendar bounds
 ---------------
 
