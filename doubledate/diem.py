@@ -134,6 +134,13 @@ class diem:
 
         >>> diem(2, 29, fold="forward").resolve(2021, fold="back") # override default fold
         datetime.date(2021, 2, 28)
+
+        See Also
+        --------
+        :meth:`diem.replace <doubledate.diem.replace>`
+            copy with some attributes replaced
+        :meth:`diem.parse <doubledate.diem.parse>`
+            parse a value into a diem
         """
         try:
             return dtype(year, self.month, self.day)
@@ -264,6 +271,15 @@ class diem:
 
         >>> diem.parse(datetime.datetime(2020,4,28))
         doubledate.diem(4, 28, fold="back")
+
+        See Also
+        --------
+        :func:`doubledate.parse`
+            parse a string into a date
+        :meth:`diem.resolve <doubledate.diem.resolve>`
+            date in a given year
+        :meth:`diem.replace <doubledate.diem.replace>`
+            copy with some attributes replaced
         """
         if isinstance(value, datetime.date):
             return diem(value.month, value.day)
@@ -308,6 +324,13 @@ class diem:
 
         >>> diem(3, 31).lb(datetime.date(2020, 6, 1))
         datetime.date(2020, 3, 31)
+
+        See Also
+        --------
+        :meth:`diem.fa <doubledate.diem.fa>`
+            occurrence strictly after a date
+        :meth:`diem.asof <doubledate.diem.asof>`
+            occurrence on or before (after) a date
         """
         if (self.month, self.day) < (date.month, date.day):
             return self.resolve(date.year, dtype=type(date))
@@ -337,6 +360,13 @@ class diem:
         -----
         If the diem is :code:`29 Feb`, the :code:`diem.fa` will resolve based
         on the fold attribute (e.g. back to 28 Feb or forward to 1 Mar)
+
+        See Also
+        --------
+        :meth:`diem.lb <doubledate.diem.lb>`
+            occurrence strictly before a date
+        :meth:`diem.asof <doubledate.diem.asof>`
+            occurrence on or before (after) a date
         """
         if (self.month, self.day) > (date.month, date.day):
             return self.resolve(date.year, dtype=type(date))
@@ -363,6 +393,13 @@ class diem:
         --------
         >>> diem(3, 31).asof(datetime.date(2020, 2, 28))
         datetime.date(2019, 3, 31)
+
+        See Also
+        --------
+        :meth:`diem.lb <doubledate.diem.lb>`
+            occurrence strictly before a date
+        :meth:`diem.fa <doubledate.diem.fa>`
+            occurrence strictly after a date
         """
         if (date.month, date.day) == (self.month, self.day):
             return date
@@ -395,6 +432,13 @@ class diem:
         ------
         ValueError
             if a new value is out of range
+
+        See Also
+        --------
+        :meth:`diem.resolve <doubledate.diem.resolve>`
+            date in a given year
+        :meth:`diem.parse <doubledate.diem.parse>`
+            parse a value into a diem
         """
         return diem(
             self.month if month is None else month,
