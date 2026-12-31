@@ -33,7 +33,7 @@ class diem:
         the month
     day : 1..31
         the day
-    fold : {``"back"``, ``"forward"``}, optional
+    fold : {`"back"`, `"forward"`}, optional
         how to treat 29 Feb
 
     Raises
@@ -97,7 +97,7 @@ class diem:
         ----------
         year : int
             the year of the date
-        fold : {``"back"``, ``"forward"``} or ``None``, optional
+        fold : {`"back"`, `"forward"`} or `None`, optional
             how to treat 29 Feb
         dtype : type
             the datetime type to instantiate (default is `datetime.date`)
@@ -350,7 +350,7 @@ class diem:
         ----------
         date : datetime.date
             the date from which to compute the target date
-        side : {``"left"``, ``"right"``}, optional
+        side : {`"left"`, `"right"`}, optional
             whether to resolve to the most recent (left) or the first date after (right)
             the given date
 
@@ -388,7 +388,7 @@ class diem:
             the month (1 to 12)
         day : int, optional
             the day (1 to 31)
-        fold : {``"back"``, ``"forward"``}, optional
+        fold : {`"back"`, `"forward"`}, optional
             how to treat 29 Feb
 
         Raises
