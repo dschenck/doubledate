@@ -152,7 +152,8 @@ class Calendar:
         <Calendar: 7 dates from 2022-01-17 to 2022-12-26>
 
     Calendars can be sliced by position or by date (both dates included), and
-    combined: :code:`+` adds a date or an iterable of dates.
+    combined with a date or an iterable of dates: :code:`+` or :code:`|` (union),
+    :code:`-` (difference) and :code:`&` (intersection).
 
     .. code-block::
 
@@ -165,6 +166,10 @@ class Calendar:
         [datetime.date(2020, 1, 3), datetime.date(2020, 1, 6)]
         >>> (calendar + dtwo.date(2020, 1, 8))[-1]
         datetime.date(2020, 1, 8)
+        >>> (calendar - dtwo.date(2020, 1, 3)).dates
+        [datetime.date(2020, 1, 2), datetime.date(2020, 1, 6), datetime.date(2020, 1, 7)]
+        >>> (calendar & [dtwo.date(2020, 1, 3), dtwo.date(2020, 1, 4)]).dates
+        [datetime.date(2020, 1, 3)]
         >>> dtwo.date(2020, 1, 4) in calendar
         False
 
@@ -686,6 +691,57 @@ class Calendar:
         if isinstance(other, datetime.date):
             return self.union([other])
         return self.union(other)
+
+    def __or__(self, other: datetime.date | Iterable[datetime.date]) -> "Calendar":
+        """
+        Returns self | other: dates in either. Alias for union.
+
+        Parameters
+        ----------
+        other : date or iterable
+            A date, or an iterable of datetime.date objects
+
+        Returns
+        -------
+        Calendar
+        """
+        if isinstance(other, datetime.date):
+            return self.union([other])
+        return self.union(other)
+
+    def __sub__(self, other: datetime.date | Iterable[datetime.date]) -> "Calendar":
+        """
+        Returns self - other: dates in self and not in other. Alias for difference.
+
+        Parameters
+        ----------
+        other : date or iterable
+            A date, or an iterable of datetime.date objects
+
+        Returns
+        -------
+        Calendar
+        """
+        if isinstance(other, datetime.date):
+            return self.difference([other])
+        return self.difference(other)
+
+    def __and__(self, other: datetime.date | Iterable[datetime.date]) -> "Calendar":
+        """
+        Returns self & other: dates in both. Alias for intersection.
+
+        Parameters
+        ----------
+        other : date or iterable
+            A date, or an iterable of datetime.date objects
+
+        Returns
+        -------
+        Calendar
+        """
+        if isinstance(other, datetime.date):
+            return self.intersection([other])
+        return self.intersection(other)
 
     def __eq__(self, other: object) -> bool:
         """
