@@ -8,6 +8,8 @@ New features
 
 - :code:`Calendar.offset` accepts :code:`roll="forward"` or :code:`roll="back"`, to
   offset from a date which is not in the calendar
+- :code:`Calendar` supports the :code:`|` (union), :code:`-` (difference) and
+  :code:`&` (intersection) operators, with a date or an iterable of dates
 
 Breaking changes
 

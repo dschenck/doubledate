@@ -1,4 +1,5 @@
 import datetime
+import operator
 
 import dateutil.rrule
 import pytest
@@ -360,6 +361,28 @@ def test__add__(calendar):
     combined = calendar[0:5] + calendar[5]
     assert isinstance(calendar, dtwo.Calendar)
     assert len(combined) == 6
+
+
+@pytest.mark.parametrize(
+    "op, method",
+    [
+        (operator.or_, "union"),
+        (operator.sub, "difference"),
+        (operator.and_, "intersection"),
+    ],
+)
+def test_set_operators(calendar, op, method):
+    first, second = calendar[5:20], calendar[10:30]
+    date = calendar[12]
+
+    for other in (second, second.dates, date):
+        values = [date] if other is date else other
+        combined = op(first, other)
+        assert type(combined) is dtwo.Calendar
+        assert combined == getattr(first, method)(values)
+
+    with pytest.raises(TypeError):
+        op(first, 1)
 
 
 def test_calendar_utilities(calendar):

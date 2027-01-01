@@ -100,7 +100,8 @@ found in a calendar of datetimes, even at midnight:
     False
 
 For the same reason, :code:`difference` removes nothing and :code:`intersection`
-is empty, without raising an error:
+is empty, without raising an error (the same goes for the :code:`-` and :code:`&`
+operators):
 
 ::
 
