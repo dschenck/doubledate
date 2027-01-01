@@ -12,6 +12,12 @@ Installation
 
     $ pip install doubledate
 
+Or, in a project managed with `uv <https://docs.astral.sh/uv/>`_:
+
+::
+
+    $ uv add doubledate
+
 Quickstart 
 -------------------------------------
 
