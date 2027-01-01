@@ -2,7 +2,7 @@ Changelog
 ========================
 The source code is hosted and maintained on `github <https://github.com/dschenck/doubledate/>`_.
 
-Unreleased
+Version 0.3.0 (1 January 2027)
 ----------------------------------
 New features
 
